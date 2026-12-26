@@ -1,0 +1,86 @@
+{
+  "users": {
+    "nightly-print": {
+      "arn": "arn:aws:iam::111122223333:user/nightly-print",
+      "policy": [
+        {"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::brackenhall-print-queue/*"},
+        {"Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "arn:aws:iam::111122223333:role/letters-*"}
+      ]
+    },
+    "release-bot": {
+      "arn": "arn:aws:iam::111122223333:user/release-bot",
+      "policy": [
+        {"Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "arn:aws:iam::111122223333:role/letters-release"}
+      ]
+    },
+    "archive-job": {
+      "arn": "arn:aws:iam::111122223333:user/archive-job",
+      "policy": []
+    }
+  },
+  "roles": {
+    "letters-reader": {
+      "arn": "arn:aws:iam::111122223333:role/letters-reader",
+      "trust": ["arn:aws:iam::111122223333:root"],
+      "policy": [
+        {"Effect": "Allow", "Action": ["s3:GetObject", "s3:ListBucket"], "Resource": ["arn:aws:s3:::brackenhall-letters", "arn:aws:s3:::brackenhall-letters/*"]},
+        {"Effect": "Deny", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::brackenhall-letters/staff/*"}
+      ]
+    },
+    "letters-release": {
+      "arn": "arn:aws:iam::111122223333:role/letters-release",
+      "trust": ["arn:aws:iam::111122223333:root"],
+      "policy": [
+        {"Effect": "Allow", "Action": "lambda:UpdateFunctionCode", "Resource": "arn:aws:lambda:eu-west-1:111122223333:function:letters-*"}
+      ]
+    },
+    "letters-archive": {
+      "arn": "arn:aws:iam::111122223333:role/letters-archive",
+      "trust": ["arn:aws:iam::111122223333:user/archive-job"],
+      "policy": [
+        {"Effect": "Allow", "Action": ["s3:GetObject", "s3:DeleteObject"], "Resource": "arn:aws:s3:::brackenhall-backup/*"}
+      ]
+    },
+    "letters-test": {
+      "arn": "arn:aws:iam::111122223333:role/letters-test",
+      "trust": ["arn:aws:iam::111122223333:root"],
+      "policy": [
+        {"Effect": "Allow", "Action": "*", "Resource": "*"}
+      ],
+      "boundary": [
+        {"Effect": "Allow", "Action": "s3:*", "Resource": "arn:aws:s3:::brackenhall-test/*"}
+      ]
+    },
+    "clinic-day": {
+      "arn": "arn:aws:iam::111122223333:role/clinic-day",
+      "trust": ["arn:aws:iam::111122223333:user/nightly-print"],
+      "policy": [
+        {"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::brackenhall-visits/*"}
+      ]
+    },
+    "new-clinic": {
+      "arn": "arn:aws:iam::111122223333:role/new-clinic",
+      "trust": ["lambda.amazonaws.com"],
+      "policy": [
+        {"Effect": "Allow", "Action": ["iam:CreateUser", "iam:CreateAccessKey", "iam:PutUserPolicy"], "Resource": "arn:aws:iam::111122223333:user/*"}
+      ]
+    },
+    "admin": {
+      "arn": "arn:aws:iam::111122223333:role/admin",
+      "trust": ["arn:aws:iam::111122223333:root"],
+      "policy": [
+        {"Effect": "Allow", "Action": "*", "Resource": "*"}
+      ]
+    }
+  },
+  "functions": {
+    "letters-new-clinic": {
+      "arn": "arn:aws:lambda:eu-west-1:111122223333:function:letters-new-clinic",
+      "role": "new-clinic"
+    },
+    "visits-export": {
+      "arn": "arn:aws:lambda:eu-west-1:111122223333:function:visits-export",
+      "role": "clinic-day"
+    }
+  }
+}

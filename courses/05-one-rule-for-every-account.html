@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. Rules for many AWS accounts: service control policies, who they never reach, how to test one on a month of real calls, AWS Config, and evidence for an auditor. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="One rule for every account - learn aws security with phoebe">
+<meta property="og:description" content="Session 5 of 6. Rules for many AWS accounts: service control policies, who they never reach, how to test one on a month of real calls, AWS Config, and evidence for an auditor. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-security-with-phoebe/courses/05-one-rule-for-every-account.html">
+<!-- social:end -->
+<title>Session 5 · One rule for every account - learn aws security with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-security-with-phoebe</a> / Session 5 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Security in Depth with Phoebe · Session 5 of 6</div>
+<h1>One rule for <span class="accent">every account</span></h1>
+<p class="sub">One limit for seven accounts, on a Friday afternoon. This session shows what such a limit can do, whom it never reaches, and how to test it on last month's calls.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Limits, tests, evidence</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">Brackenhall Clinics has seven AWS accounts now, one for each clinic and three more. Patient data should stay in Europe. A colleague has written a limit for all clinics: nothing works outside of two regions. &quot;It is only one rule. Shall I switch it on now?&quot; It is Friday, 16:30.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A list of everything that this rule would stop on Monday, a better version, and the name of the one account that it never protects.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers many accounts, and limits from above</span><h2>A wall between accounts, a roof over all</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">An AWS account is the strongest wall that you have: a thief in one clinic is not in the others. With <strong>AWS Organizations</strong>, you manage them together. A <strong>service control policy</strong> (SCP) is a limit from above. No administrator inside the account can remove it.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 322" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The organization as a tree. At the top is the root. Below it are the units Security, Clinics and Playground, and the management account. A limit on the unit Clinics reaches its four accounts. It does not reach the other units, and no limit ever reaches the management account.">
+<defs><filter id="eaSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="eaAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.eaH{font:800 13px Inter,sans-serif;fill:#1B2038}.eaS{font:400 12px Inter,sans-serif;fill:#1B2038}.eaA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#eaSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="350" y="24" width="180" height="52" rx="10" fill="#FFFFFF"/><rect x="24" y="122" width="170" height="56" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="228" y="122" width="160" height="56" rx="10" fill="#FFFFFF"/><rect x="420" y="122" width="180" height="56" rx="10" fill="#86DDB8"/><rect x="690" y="122" width="160" height="56" rx="10" fill="#FFFFFF"/><rect x="228" y="240" width="160" height="52" rx="10" fill="#F0F3FC"/><rect x="410" y="240" width="84" height="52" rx="10" fill="#E6F8F0"/><rect x="502" y="240" width="84" height="52" rx="10" fill="#E6F8F0"/><rect x="594" y="240" width="84" height="52" rx="10" fill="#E6F8F0"/><rect x="686" y="240" width="84" height="52" rx="10" fill="#E6F8F0"/><rect x="778" y="240" width="84" height="52" rx="10" fill="#F0F3FC"/><path d="M348 60 C250 76 150 92 116 116" marker-end="url(#eaAr)"/><path d="M400 80 C370 96 340 104 320 116" marker-end="url(#eaAr)"/><path d="M456 80 C476 92 490 102 500 116" marker-end="url(#eaAr)"/><path d="M532 60 C630 76 720 92 758 116" marker-end="url(#eaAr)"/><path d="M308 182 L308 234" marker-end="url(#eaAr)"/><path d="M470 182 L456 234" marker-end="url(#eaAr)"/><path d="M510 182 L540 234" marker-end="url(#eaAr)"/><path d="M556 182 L630 234" marker-end="url(#eaAr)"/><path d="M594 182 C640 200 690 214 720 234" marker-end="url(#eaAr)"/><path d="M790 182 L816 234" marker-end="url(#eaAr)"/></g>
+<text class="eaH" x="366" y="48">The top</text><text class="eaS" x="366" y="66">&quot;Root&quot;</text><text class="eaH" x="40" y="147">company</text><text class="eaS" x="40" y="167">management account</text><text class="eaH" x="244" y="147">Security</text><text class="eaS" x="244" y="167">unit</text><text class="eaH" x="436" y="147">Clinics</text><text class="eaS" x="436" y="167">the limit hangs here</text><text class="eaH" x="706" y="147">Playground</text><text class="eaS" x="706" y="167">unit</text><text class="eaH" x="244" y="272">security-log</text><text class="eaS" x="418" y="262">Mill</text><text class="eaS" x="418" y="280">Lane</text><text class="eaS" x="510" y="262">Harbour</text><text class="eaS" x="510" y="280">Street</text><text class="eaS" x="602" y="262">Station</text><text class="eaS" x="602" y="280">View</text><text class="eaS" x="694" y="262">Orchard</text><text class="eaS" x="694" y="280">Road</text><text class="eaS" x="786" y="271">try-things</text><text class="eaA" x="24" y="206">NO LIMIT WORKS HERE</text></svg><figcaption>🔍 Click to zoom - a limit falls down from where you hang it, and never into the management account</figcaption></figure>
+<p><strong>Try it.</strong> Somebody wants to switch off the log. Who can still do it?</p>
+<div class="lp-box" id="limit-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>What a limit does, and what it does not<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><ul><li>It gives <strong>no right</strong>. Somebody in the account must allow the call too. It works like the boundary of session 1, but for a whole account.</li><li>It works for <strong>everybody</strong> in the account, also for its root user.</li><li>It does <strong>not</strong> work in the management account, and not for service-linked roles, which AWS uses for its own services.</li><li>It counts from top to bottom. What one level refuses, no lower level can bring back.</li></ul></div></details>
+<details class="card"><summary><span class="mode live">Live</span>The management account is empty on purpose<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>In the drill, somebody started a server in the management account. No limit could stop it, and none ever will. So run no programs there, give very few people a login, and watch it more closely than all others. Let another account manage security tools: this is called <strong>delegated administrator</strong>.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Limits for people, limits for things<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>An SCP limits <strong>your</strong> users and roles, wherever they work. A <strong>resource control policy</strong> (RCP) limits <strong>your</strong> buckets, keys and some other things, whoever is asking. With an RCP you can say: no bucket of ours can be opened from outside of the company. It would also have refused the outside account of session 6. RCPs do not work in the management account either, and they cover only some services.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers test a limit before you switch it on</span><h2>What would have been refused last month?</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">An SCP has no test switch. It is on, or it is off. AWS strongly recommends that you do not hang it at the top without testing it. The good news: you have a month of real calls in your logs.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps before a limit is on. Play it on last month's calls. Put one unimportant account under it. Then one clinic for a week. Then all clinics. After each step, look for refused calls.">
+<defs><filter id="ebSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="ebAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.ebH{font:800 13px Inter,sans-serif;fill:#1B2038}.ebS{font:400 12px Inter,sans-serif;fill:#1B2038}.ebA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#ebSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="66" width="180" height="76" rx="10" fill="#FFFFFF"/><rect x="242" y="66" width="180" height="76" rx="10" fill="#F0F3FC"/><rect x="460" y="66" width="180" height="76" rx="10" fill="#C3CCEA"/><rect x="678" y="66" width="180" height="76" rx="10" fill="#86DDB8"/><path d="M208 104 L236 104" marker-end="url(#ebAr)"/><path d="M426 104 L454 104" marker-end="url(#ebAr)"/><path d="M644 104 L672 104" marker-end="url(#ebAr)"/><path d="M768 146 C740 190 160 190 118 150" marker-end="url(#ebAr)" stroke-dasharray="7 6"/></g>
+<text class="ebA" x="24" y="52">TODAY</text><text class="ebA" x="242" y="52">TOMORROW</text><text class="ebA" x="460" y="52">ONE WEEK</text><text class="ebA" x="678" y="52">THEN</text><text class="ebH" x="40" y="96">On paper</text><text class="ebS" x="40" y="118">last month's calls</text><text class="ebH" x="258" y="96">An empty account</text><text class="ebS" x="258" y="118">does it do anything?</text><text class="ebH" x="476" y="96">One clinic</text><text class="ebS" x="476" y="118">who is refused?</text><text class="ebH" x="694" y="96">All clinics</text><text class="ebS" x="694" y="118">and new ones too</text><text class="ebS" x="322" y="206">something is refused: understand it first</text></svg><figcaption>🔍 Click to zoom - from paper to all clinics, with a look back after each step</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>The first version, and why it breaks<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>&quot;Deny everything outside of Europe&quot; sounds clear. But some services exist only once in the world, for example IAM and CloudFront. Their calls arrive in the region <code>us-east-1</code>. So the first version stops them in all clinics.</p><p>The better version says <code>NotAction</code>: deny everything, but not these services. AWS Control Tower has such a rule ready, and its list of exceptions is much longer than the one here:</p><div class='prompt-box good'><span class='label'>★ Version 3, as an SCP</span>{"Version": "2012-10-17", "Statement": [{
+  "Sid": "StayInEurope", "Effect": "Deny",
+  "NotAction": ["iam:*", "sts:*", "cloudfront:*", "route53:*",
+                "support:*", "organizations:*"],
+  "Resource": "*",
+  "Condition": {
+    "StringNotEquals": {"aws:RequestedRegion": ["eu-west-1", "eu-central-1"]},
+    "ArnNotLike": {"aws:PrincipalARN": "arn:aws:iam::*:role/dictation"}}}]}</div><p>It has not been run in a real organization for this page.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>A refused call is a question<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>In the drill, one program at Orchard Road still breaks: it turns the spoken notes of doctors into text, in the USA. You could add an exception and be finished. But wait. These are recordings about patients, and the rule says that patient data stays in Europe.</p><p>So the limit did not break something. It <strong>found</strong> something. Ask the clinic director before you write the exception, give it an end date, and write down who said yes.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>What a month does not show<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>The job that runs once a year. The plan for the day when a region fails. The person who comes back from holiday. So tell everybody the date, and say how you switch it off again. And not on Friday at 16:30.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers checks that never stop, and evidence</span><h2>Prevent, notice, prove</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">A limit prevents. But not everything can be forbidden, and some things were there before. So you need two more: something that notices, and something that proves it to an auditor.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Three kinds of rules<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Kind</th><th>AWS tool</th><th>Example</th></tr><tr><td><strong>Prevent</strong></td><td>SCP, RCP, permissions boundary</td><td>Nobody can switch off the log</td></tr><tr><td><strong>Notice</strong></td><td>AWS Config, Security Hub, Access Analyzer</td><td>This bucket has no key of its own</td></tr><tr><td><strong>Repair</strong></td><td>A Config rule with an automatic repair</td><td>Close the bucket again</td></tr></table><p><strong>AWS Config</strong> writes down how each thing is set, and every change. A rule says if it is right. A group of rules is called a <strong>conformance pack</strong>, and you can give it to all accounts.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Protect the log first<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>If you write only one limit this year, take this one. Everything else can be repaired, if you can still see what happened.</p><div class='prompt-box good'><span class='label'>★ Nobody stops the log</span>{"Sid": "KeepTheLog", "Effect": "Deny", "Resource": "*",
+ "Action": ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail",
+            "cloudtrail:UpdateTrail", "cloudtrail:PutEventSelectors"]}</div><p>Your own team cannot change the trail any more either. So let one role in the security account do it, and test that.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Evidence for the auditor<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>An auditor does not ask if you have a rule. They ask: show me that it worked in March. So keep the results of the checks, the date, and each exception with its reason and its end.</p><p><strong>AWS Audit Manager</strong> collected such evidence. It is <strong>closed to new customers</strong> since 30 April 2026, and the exam guide still names it. AWS now points to Config conformance packs. The reports about AWS itself, for example for ISO 27001, are in <strong>AWS Artifact</strong>.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Seven accounts, or seventy<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>By hand, seven accounts are enough work. <strong>AWS Control Tower</strong> makes new accounts with the same limits, logs and logins. <strong>Firewall Manager</strong> gives all accounts the same firewall rules. <strong>CloudFormation StackSets</strong> puts the same stack into many accounts.</p><p><a href="https://phoebefu6.github.io/learn-aws-release-with-phoebe/">Run It and Release It ↗</a>, session 4, finds changes that somebody made by hand.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>Security people who only say no are asked only once.</strong> Bring the list of what will be refused to the people who will feel it, before the date. One of them knows about the job in December. After that, it is their rule too.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Test the limit</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get an organization with seven accounts, one month of calls, and four versions of the rule. Find out who would call you on Monday. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="5" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>calls.csv</code> in <code>starter/session-05</code>. The first version stops everything outside of <code>eu-west-1</code> and <code>eu-central-1</code>. Which lines would it stop?</p><div class="prompt-box good"><span class="label">★ From calls.csv</span>account,who,action,region,times
+orchard-road,letters-reader,s3:GetObject,eu-west-1,2650
+orchard-road,booking-app,dynamodb:Query,eu-west-1,15900
+orchard-road,booking-app,sts:AssumeRole,eu-west-1,88
+orchard-road,new-clinic,iam:ListUsers,us-east-1,31
+orchard-road,web-release,cloudfront:CreateInvalidation,us-east-1,2
+orchard-road,dictation,transcribe:StartTranscriptionJob,us-east-1,22</div></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-05
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> In <code>denies</code>, all parts of the rule must fit, or it does nothing. <code>limits_of</code> goes up the tree until there is no parent.</p><div class="prompt-box good"><span class="label">★ The five functions</span>denies(rule, call)         does one rule stop one call?
+limits_of(org, account)    all limits from here to the top
+refused(org, calls)        what would have been stopped
+effect(org, calls)         added up for each account
+unprotected(org, rule)     where the limit does not reach</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. Go from version 1 to version 4. What does each one repair, and what is new in version 4?</p><div class="prompt-box good"><span class="label">★ What you should see</span>1  nothing outside Europe, for the clinics
+  mill-lane       iam:ListUsers 31, cloudfront:CreateInvalidation 3
+  harbour-street  iam:ListUsers 31, cloudfront:CreateInvalidation 4
+  station-view    iam:ListUsers 31, cloudfront:CreateInvalidation 5
+  orchard-road    iam:ListUsers 31, cloudfront:CreateInvalidation 2, transcribe:StartTranscriptionJob 22
+  not protected: company, security-log, try-things
+
+2  the same, but global services may work
+  orchard-road    transcribe:StartTranscriptionJob 22
+  not protected: company, security-log, try-things
+
+3  the same, but dictation may work too
+  not protected: company, security-log, try-things
+
+4  limit 3, for the whole organization
+  try-things      ec2:RunInstances 3, bedrock:InvokeModel 58
+  not protected: company</div></div><div class="step"><p><strong>Tell your colleague (3 min).</strong> Out loud, in under a minute: what would have happened on Monday, which version do you take, and what do you ask Orchard Road? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "Not today. The first version would have stopped all four clinics, because some AWS services only exist in the USA. The second one is good. It stops one thing: Orchard Road sends the voices of doctors to a service in the USA, 22 times a month. That is exactly what the rule is for, so I want to ask the clinic first and not write an exception. Then we try it for a week at Mill Lane. And this rule never protects our main account, so nobody should work there."</p></div><div class="callout tip"><p><strong>Version 4 stops the playground.</strong> 58 calls to a language model and three servers, in an account for trying things. Is that wrong? Perhaps the playground should have a different limit: any region, but no patient data and little money. One rule for all is not always the best rule for all.</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def denies(rule: dict, call: dict) -&gt; bool:
+    """Does this "Deny" rule stop the call? All parts that the rule has must fit:
+
+    Action       the action matches it
+    NotAction    the action does NOT match it
+    regions      the region of the call is NOT in this list
+    except_who   call["who"] is NOT in this list
+    """
+    return (
+        ("Action" not in rule or matches(rule["Action"], call["action"]))
+        and ("NotAction" not in rule or not matches(rule["NotAction"], call["action"]))
+        and ("regions" not in rule or call["region"] not in rule["regions"])
+        and call["who"] not in rule.get("except_who", [])
+    )
+
+
+def limits_of(org: dict, account: str) -&gt; list[dict]:
+    """All limits for this account: the policies of its unit, of the unit above, and so on up to the top (parent None).
+
+    The management account has no limits: AWS never applies them there.
+    """
+    if org["accounts"][account]["management"]:
+        return []
+    found, unit = [], org["accounts"][account]["parent"]
+    while unit:
+        found += org["units"][unit]["policies"]
+        unit = org["units"][unit]["parent"]
+    return found
+
+
+def refused(org: dict, calls: list[dict]) -&gt; list[dict]:
+    """The calls that at least one limit of their account would stop."""
+    return [call for call in calls if any(denies(rule, call) for rule in limits_of(org, call["account"]))]
+
+
+def effect(org: dict, calls: list[dict]) -&gt; dict[str, dict[str, int]]:
+    """Who would notice? {account: {action: number of calls that are refused}}. Add up "times". Only accounts with refused calls."""
+    found = {}
+    for call in refused(org, calls):
+        mine = found.setdefault(call["account"], {})
+        mine[call["action"]] = mine.get(call["action"], 0) + int(call["times"])
+    return found
+
+
+def unprotected(org: dict, rule: dict) -&gt; list[str]:
+    """The accounts that this limit does not reach."""
+    return [account for account in org["accounts"] if rule not in limits_of(org, account)]
+
+
+# ---- given: the versions of the limit and the report ----
+EUROPE = ["eu-west-1", "eu-central-1"]
+GLOBAL = ["iam:*", "sts:*", "cloudfront:*", "route53:*", "support:*", "organizations:*"]
+FIRST = {"Effect": "Deny", "Action": "*", "regions": EUROPE}
+SECOND = {"Effect": "Deny", "NotAction": GLOBAL, "regions": EUROPE}
+THIRD = {**SECOND, "except_who": ["dictation"]}
+
+
+def attached(org: dict, unit: str, rule: dict) -&gt; dict:
+    """A copy of the organization with this limit on one unit."""
+    new = copy.deepcopy(org)
+    new["units"][unit]["policies"].append(rule)
+    return new</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: who is the exception?<span class="mini">15 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Too friendly.</strong> The exception in version 3 allows everybody with the name <code>dictation</code>, in every account, for every service. Make it smaller: only this account and only <code>transcribe:*</code>.</p><p><strong>Protect the log.</strong> Add the second limit from part 3. Which calls in your data would it stop? If the answer is none, how do you know that it works? Write a call that must be refused.</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 6</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Ask it for an SCP that allows only European regions. Does it think of the global services? Does it tell you to test it?</li><li><strong>Ask at work:</strong> which rule was switched off again because it broke something? What did nobody test?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 5 in your passport.</p><div class="quiz-q" data-answer="1"><p class="qtext">1 · An administrator in the management account starts a server in the USA. An SCP at the top forbids it. What happens?</p><button class="qopt" type="button">A · It is refused</button><button class="qopt" type="button">B · It works, because SCPs do not work in this account</button><button class="qopt" type="button">C · It works only once</button><button class="qopt" type="button">D · It is refused only for the root user</button><p class="qwhy">Limits never reach the management account. So keep it empty.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · An SCP does not mention S3 at all, and the role has no policy for S3. May the role read a file in its account?</p><button class="qopt" type="button">A · Yes, the SCP allows it</button><button class="qopt" type="button">B · Yes, if it is a clinic account</button><button class="qopt" type="button">C · Only in Europe</button><button class="qopt" type="button">D · No, nobody has allowed it</button><p class="qwhy">A limit never gives a right. The role needs an Allow of its own, or one from the bucket.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">3 · The test shows that a limit would stop one program that sends patient data to the USA. What do you do first?</p><button class="qopt" type="button">A · Write an exception, so that nothing breaks</button><button class="qopt" type="button">B · Switch the limit on and wait for calls</button><button class="qopt" type="button">C · Ask the owner: is this program allowed to do that at all?</button><button class="qopt" type="button">D · Delete the program</button><p class="qwhy">The refused call may be the reason for the rule. An exception is a decision, and somebody has to make it.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Organizations User Guide: SCPs, RCPs, tasks that are not restricted, testing</span><span class="note">Management account, service-linked roles, root user; read 2026-12-26. Not run</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Control Tower controls reference: region deny</span><span class="note">The list of exceptions; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Config Developer Guide; Audit Manager availability change</span><span class="note">Rules, conformance packs, closed to new customers; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Certified Security - Specialty exam guide, SCS-C03</span><span class="note">Domain 6 in part: accounts, deployment, evidence</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Control Tower, Firewall Manager, StackSets</span><span class="note">What they are for, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The accounts and calls are invented, and nothing here is legal advice</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 5 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Limits give nothing</b><span>They only cut away, for a whole account.</span></div><div class="cheat-item"><b>The empty account</b><span>No limit works in the management account.</span></div><div class="cheat-item"><b>Global services</b><span>Their calls arrive in us-east-1.</span></div><div class="cheat-item"><b>Test on last month</b><span>Then one account, one clinic, all.</span></div><div class="cheat-item"><b>A refused call</b><span>First a question, then an exception.</span></div><div class="cheat-item"><b>The log first</b><span>Nobody may switch it off.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>The key is out. Back to the morning of 20 July. You have one hour, new events arrive while you work, and at the end the director reads your five sentences to a newspaper.</p></div>
+<footer class="pagefoot"><span>Session 5 of 6 · learn-aws-security-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="04-in-across-and-out.html">← Prev: In, across and out</a> &nbsp;·&nbsp; <a href="06-the-key-is-out.html">Next: The key is out →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

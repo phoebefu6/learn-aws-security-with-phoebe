@@ -1,0 +1,5 @@
+time,who,login,action,target,address,result,opens,until
+09:06,nightly-print,AKIA-PRINT,AssumeRole,letters-reader,203.0.113.77,denied,,
+09:08,letters-reader,ASIA-R99,GetCallerIdentity,,203.0.113.77,ok,,
+09:12,dana,ASIA-D20,ListUsers,,198.51.100.77,ok,,
+09:14,print-backup,AKIA-NEW,CreateAccessKey,print-backup,203.0.113.77,ok,AKIA-NEW-2,

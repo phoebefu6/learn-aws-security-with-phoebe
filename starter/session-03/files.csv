@@ -1,0 +1,7 @@
+file,arn,key
+letters of July,arn:aws:s3:::brackenhall-letters/2026-07/L-5120.pdf,letters
+list of visits,arn:aws:s3:::brackenhall-visits/2026-09-14.csv,visits
+backup of 2026,arn:aws:s3:::brackenhall-backup/2026-09-06.zip,letters
+backup of 2025,arn:aws:s3:::brackenhall-backup/2025-12-28.zip,backup-2025
+old posters,arn:aws:s3:::brackenhall-posters/flu.png,posters
+opening times,arn:aws:s3:::brackenhall-web/times.html,

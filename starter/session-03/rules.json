@@ -1,0 +1,147 @@
+{
+ "people": {
+  "letters-reader": {
+   "arn": "arn:aws:iam::111122223333:role/letters-reader",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Action": "s3:GetObject",
+     "Resource": "arn:aws:s3:::brackenhall-letters/*"
+    }
+   ]
+  },
+  "letters-archive": {
+   "arn": "arn:aws:iam::111122223333:role/letters-archive",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Action": "s3:GetObject",
+     "Resource": [
+      "arn:aws:s3:::brackenhall-letters/*",
+      "arn:aws:s3:::brackenhall-backup/*"
+     ]
+    },
+    {
+     "Effect": "Allow",
+     "Action": "kms:Decrypt",
+     "Resource": "*"
+    }
+   ]
+  },
+  "analyst": {
+   "arn": "arn:aws:iam::111122223333:role/analyst",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Action": [
+      "s3:GetObject",
+      "kms:Decrypt"
+     ],
+     "Resource": "*"
+    }
+   ]
+  },
+  "helpdesk": {
+   "arn": "arn:aws:iam::111122223333:role/helpdesk",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Action": "s3:GetObject",
+     "Resource": "*"
+    }
+   ]
+  },
+  "key-keeper": {
+   "arn": "arn:aws:iam::111122223333:role/key-keeper",
+   "policy": []
+  },
+  "admin": {
+   "arn": "arn:aws:iam::111122223333:role/admin",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Action": "*",
+     "Resource": "*"
+    }
+   ]
+  }
+ },
+ "keys": {
+  "letters": {
+   "arn": "arn:aws:kms:eu-west-1:111122223333:key/letters",
+   "state": "Enabled",
+   "gone_on": "",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Principal": [
+      "arn:aws:iam::111122223333:role/letters-reader",
+      "arn:aws:iam::111122223333:role/letters-archive"
+     ],
+     "Action": "kms:Decrypt"
+    },
+    {
+     "Effect": "Allow",
+     "Principal": [
+      "arn:aws:iam::111122223333:role/key-keeper"
+     ],
+     "Action": [
+      "kms:PutKeyPolicy",
+      "kms:DisableKey",
+      "kms:ScheduleKeyDeletion",
+      "kms:DescribeKey"
+     ]
+    }
+   ]
+  },
+  "visits": {
+   "arn": "arn:aws:kms:eu-west-1:111122223333:key/visits",
+   "state": "Enabled",
+   "gone_on": "",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Principal": [
+      "arn:aws:iam::111122223333:root"
+     ],
+     "Action": "kms:*"
+    },
+    {
+     "Effect": "Deny",
+     "Principal": [
+      "arn:aws:iam::111122223333:role/helpdesk"
+     ],
+     "Action": "kms:Decrypt"
+    }
+   ]
+  },
+  "backup-2025": {
+   "arn": "arn:aws:kms:eu-west-1:111122223333:key/backup-2025",
+   "state": "PendingDeletion",
+   "gone_on": "2026-09-21",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Principal": [
+      "arn:aws:iam::111122223333:root"
+     ],
+     "Action": "kms:*"
+    }
+   ]
+  },
+  "posters": {
+   "arn": "arn:aws:kms:eu-west-1:111122223333:key/posters",
+   "state": "Disabled",
+   "gone_on": "",
+   "policy": [
+    {
+     "Effect": "Allow",
+     "Principal": [
+      "arn:aws:iam::111122223333:root"
+     ],
+     "Action": "kms:*"
+    }
+   ]
+  }
+ }
+}

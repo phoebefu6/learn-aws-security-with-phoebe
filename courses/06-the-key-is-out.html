@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. The first hour after an AWS key is stolen: save evidence, close every door in the right order, stop borrowed logins, and say what you know and do not know. With a 60-minute live incident.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The key is out - learn aws security with phoebe">
+<meta property="og:description" content="Session 6 of 6. The first hour after an AWS key is stolen: save evidence, close every door in the right order, stop borrowed logins, and say what you know and do not know. With a 60-minute live incident.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-security-with-phoebe/courses/06-the-key-is-out.html">
+<!-- social:end -->
+<title>Session 6 · The key is out - learn aws security with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-security-with-phoebe</a> / Session 6 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Security in Depth with Phoebe · Session 6 of 6</div>
+<h1>The key <span class="accent">is out</span></h1>
+<p class="sub">The key is switched off, and the thief is still inside. This session is one hour of that morning: new events, a worried director, and doors that open again.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">80 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Plan and order</span><span class="a3" style="flex:12.0">15-75 · Live incident</span><span class="a4" style="flex:2">75-80 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">Back to Monday, 20 July, 09:00. The key is off, and your colleague Dana asks: &quot;Is it over now?&quot; You have one hour. New events arrive while you work, the thief works too, and at 10:00 the director has to say something to a newspaper.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A list of all doors that one key opened, the order in which you close them, and five sentences that are true.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers a plan before you need it</span><h2>The first hour, without panic</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">In the first minutes, everybody wants to do something. Somebody deletes the strange user, somebody restarts the server, and the evidence is gone. A plan on one page prevents this.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Five jobs, and one person who decides<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Job</th><th>What it means here</th></tr><tr><td><strong>Decide</strong></td><td>One person says what happens next. This person does not type</td></tr><tr><td><strong>Save</strong></td><td>Copy the logs, the rights of the new user and the changed code, before anybody deletes them</td></tr><tr><td><strong>Close</strong></td><td>All doors, in the right order</td></tr><tr><td><strong>Bring back</strong></td><td>The old code, the old policy, a new way for the printer to log in</td></tr><tr><td><strong>Tell</strong></td><td>Who has to know, when, and who speaks</td></tr></table><p>Write down each step with the time while you do it. After an hour, nobody remembers if it was 09:10 or 09:20, and you need it for the next question: what did the thief do <strong>after</strong> that?</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>What counts as evidence?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><ul><li><strong>The logs.</strong> Copy them to another account. The free history forgets after 90 days.</li><li><strong>The new user.</strong> Save its policy and its list of keys. After you delete it, they are gone.</li><li><strong>The changed code.</strong> Download it before you bring back the old version. It shows what the thief wanted.</li><li><strong>A server</strong>, if there is one: make a snapshot of its disk and cut it off from the network. Do not switch it off if you need its memory.</li></ul></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Practise once<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Play this hour with your team once a year, with invented events. You will find that nobody knows who may switch off a key at night, or that the phone number is in the system that does not work. <a href="https://phoebefu6.github.io/learn-data-incident-response-with-phoebe/">Incident Response for Data Teams ↗</a> has more of such exercises.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers closing the doors in the right order</span><h2>Which door first?</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">A door can open other doors. If you close the last one first, the thief opens it again. So begin with the ones that others came from.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The doors that one key opened. The stolen key borrowed letters-reader, which ends at 14:25. It borrowed letters-release and changed the code of a function. The function made a new user. The new user opened the bucket with the letters to an outside account.">
+<defs><filter id="faSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="43" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="faAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.faH{font:800 13px Inter,sans-serif;fill:#1B2038}.faS{font:400 12px Inter,sans-serif;fill:#1B2038}.faA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#faSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="126" width="150" height="64" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="250" y="40" width="170" height="60" rx="10" fill="#86DDB8"/><rect x="250" y="126" width="170" height="64" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="490" y="126" width="160" height="64" rx="10" fill="#86DDB8"/><rect x="700" y="126" width="156" height="64" rx="10" fill="#86DDB8"/><rect x="700" y="234" width="156" height="60" rx="10" fill="#86DDB8"/><path d="M178 144 C210 130 220 84 244 74" marker-end="url(#faAr)"/><path d="M178 158 L244 158" marker-end="url(#faAr)"/><path d="M424 158 L484 158" marker-end="url(#faAr)"/><path d="M654 158 L694 158" marker-end="url(#faAr)"/><path d="M778 194 L778 228" marker-end="url(#faAr)"/></g>
+<text class="faH" x="40" y="154">The key</text><text class="faS" x="40" y="174">off since 09:00</text><text class="faH" x="266" y="66">letters-reader</text><text class="faS" x="266" y="86">until 14:25</text><text class="faH" x="266" y="154">letters-release</text><text class="faS" x="266" y="174">ended at 03:27</text><text class="faH" x="506" y="154">The function</text><text class="faS" x="506" y="174">has new code</text><text class="faH" x="716" y="154">print-backup</text><text class="faS" x="716" y="174">a user with all rights</text><text class="faH" x="716" y="260">Letters bucket</text><text class="faS" x="716" y="280">open to an outsider</text><text class="faA" x="24" y="260">GREEN: STILL OPEN</text><text class="faA" x="24" y="282">DASHED: CLOSED</text></svg><figcaption>🔍 Click to zoom - one key was switched off at 09:00. Four other doors were still open</figcaption></figure>
+<p><strong>Try it.</strong> Choose your order. The thief comes back every few minutes, and the changed function runs at 09:35.</p>
+<div class="lp-box" id="doors-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Stop a borrowed login<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>You cannot switch off a borrowed login. But you can refuse everything that it asks. In IAM, open the role and choose <strong>Revoke active sessions</strong>. AWS adds this rule to the role:</p><div class='prompt-box good'><span class='label'>★ AWSRevokeOlderSessions</span>{"Version": "2012-10-17", "Statement": [{
+  "Effect": "Deny", "Action": "*", "Resource": "*",
+  "Condition": {"DateLessThan": {
+    "aws:TokenIssueTime": "2026-07-20T09:05:30Z"}}}]}</div><p>All logins from before this time are refused, also the ones of your own programs. They have to borrow the role again. AWS sets the time about 30 seconds into the future, because a new rule needs a moment to arrive everywhere.</p><p>So the key has to be off <strong>before</strong>. If not, the thief borrows a new login a minute later, and the rule does not touch it.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Switch off, then delete<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>For a key, <strong>switch off</strong> is better than delete. It works the same for the thief, and you can see later when it was used last. For the new user, put a Deny for everything on it first: this is quick, and nothing is lost. Delete it when the copy is safe and the function has its old code again.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>The order is a help, not a law<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>In the drill, the open bucket comes late in the list, because it opens no other door. But the letters are leaving through it now. And a user with every right can undo your work. In real life, several people close doors at the same time. The order says which one must be closed <strong>before</strong> which, when you have only two hands.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers what you say, and what you do not know</span><h2>Five true sentences</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">The director wants to hear: &quot;No patient data was stolen.&quot; You cannot say it. The role could read every letter, the bucket was open for hours, and nobody recorded who opened a file.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One hour from 09:00 to 10:00. At 09:00 the key is switched off. At 09:22 a colleague deletes the new user. At 09:35 the changed function runs and makes the user again. At 10:00 the director speaks to the newspaper.">
+<defs><filter id="fbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="47" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="fbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.fbH{font:800 13px Inter,sans-serif;fill:#1B2038}.fbS{font:400 12px Inter,sans-serif;fill:#1B2038}.fbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#fbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M60 130 L850 130" marker-end="url(#fbAr)"/><circle cx="70" cy="130" r="9" fill="#C3CCEA"/><circle cx="343" cy="130" r="9" fill="#C3CCEA"/><circle cx="504" cy="130" r="9" fill="#86DDB8"/><circle cx="814" cy="130" r="9" fill="#27315C"/><rect x="40" y="40" width="170" height="52" rx="10" fill="#FFFFFF"/><rect x="283" y="168" width="180" height="52" rx="10" fill="#FFFFFF"/><rect x="438" y="40" width="196" height="52" rx="10" fill="#86DDB8"/><rect x="684" y="168" width="160" height="52" rx="10" fill="#FFFFFF"/></g>
+<text class="fbH" x="54" y="62">09:00</text><text class="fbS" x="54" y="80">the key is off</text><text class="fbH" x="297" y="190">09:22</text><text class="fbS" x="297" y="208">Dana deletes the user</text><text class="fbH" x="452" y="62">09:35</text><text class="fbS" x="452" y="80">the function makes it again</text><text class="fbH" x="698" y="190">10:00</text><text class="fbS" x="698" y="208">the director speaks</text></svg><figcaption>🔍 Click to zoom - at 09:35, the function works against you</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Yes, no sign, and we cannot know<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>You may say</th><th>When</th></tr><tr><td><strong>Yes, this happened</strong></td><td>There is a line in the log, and the call worked</td></tr><tr><td><strong>We have found no sign of it</strong></td><td>The log was on for the whole time, and there is no such line</td></tr><tr><td><strong>We cannot know</strong></td><td>The log was off</td></tr></table><p>The third is hard to say. But if you say &quot;no sign&quot; and mean &quot;we did not look&quot;, somebody will find out, and then nobody believes the other sentences either.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Who has to know?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>In the European Union, a company has to inform the data protection authority if personal data may be affected. Normally this is within 72 hours after it knows, unless a risk for the people is unlikely. If the risk is high, the people have to be told too. Do not wait until you know everything: the first message may say what is still open.</p><p>You do not decide this. But you write down the time when you knew, and you tell the person who decides. This is not legal advice.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>After the hour<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>AWS has a support team for security incidents, <strong>AWS Security Incident Response</strong>, and customers can also open a support case. Then comes the part that teams forget: a meeting without blame. Not &quot;who put the key on the internet?&quot;, but &quot;why did one key open five doors, and why did nobody notice for seven hours?&quot;</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>Give the time of your next message.</strong> People can live with &quot;we do not know yet&quot;. They cannot live with silence. So end each message with a time: &quot;I will tell you more at 12:00.&quot; And then do it, also if there is nothing new.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Live incident: the key is out</h2><span class="tag demo">★ 60 min · live incident</span></div>
+<p class="lede">Set aside one hour, and close everything else. There are two more messages for you, at minute 20 and at minute 40. Do not open them earlier. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="6" data-minutes="60"></div>
+<div class="steps"><div class="step"><p><strong>Minute 0: the brief.</strong> Start the timer. Read <code>starter/session-06/brief.md</code>, and then <code>events-1.csv</code> from 02:10. Draw the doors on paper before you write code. Say out loud what you do.</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-06
+python3 -m unittest -v</div></div><div class="step"><p><strong>Until minute 20: what is still open?</strong> Write <code>thiefs_events</code>, <code>closed_by</code>, <code>still_open</code> and <code>plan</code>. Then run the report. If you are slower than this, open message 2 at minute 20 anyway. That is how it is.</p><div class="prompt-box good"><span class="label">★ The five functions</span>thiefs_events(events, key, since)   follow everything back
+closed_by(door, step)               does this step close it?
+still_open(doors, steps, now)       what is open now?
+plan(doors)                         the right order
+answer(question, events, logs)      yes, no sign, cannot know</div></div><div class="step"><p><strong>Compare at 09:00.</strong> The key is off. What is still open?</p><div class="prompt-box good"><span class="label">★ python3 drill.py 1</span>It is 09:00. 27 of 34 events go back to the stolen key.
+
+Still open:
+  ASIA-R99              login     since 02:25   ends 14:25
+  letters-new-clinic    function  since 02:31   ends never
+  AKIA-NEW              key       since 02:35   ends never
+  brackenhall-letters   policy    since 03:24   ends never
+
+Do this, in this order:
+  1. revoke letters-reader
+  2. restore letters-new-clinic
+  3. delete print-backup
+  4. restore brackenhall-letters
+
+What you may say:
+  Did somebody make a new user?                   yes
+  Did somebody change who may open the letters?   yes
+  Did somebody switch off a log?                  no sign of it
+  Did somebody read letters of patients?          we cannot know
+  Did somebody delete letters?                    we cannot know</div></div><div class="step"><p><strong>Minute 20: message 2.</strong> Open <code>message-2.md</code>, and write your answer to Dana in two sentences. She is about to do something. Do you stop her?</p></div><div class="step"><p><strong>Until minute 40.</strong> Write <code>answer</code>. Begin with <code>note.md</code>: what have you done, and what have you saved?</p></div><div class="step"><p><strong>Minute 40: message 3.</strong> Open <code>message-3.md</code>. Explain to Dana in one sentence what went wrong. Do not say &quot;you should have&quot;.</p><div class="prompt-box good"><span class="label">★ python3 drill.py 3</span>It is 09:40. 35 of 45 events go back to the stolen key.
+
+Still open:
+  ASIA-R99              login     since 02:25   ends 14:25
+  letters-new-clinic    function  since 02:31   ends never
+  brackenhall-letters   policy    since 03:24   ends never
+  AKIA-NEW-3            key       since 09:35   ends never
+
+Do this, in this order:
+  1. revoke letters-reader
+  2. restore letters-new-clinic
+  3. restore brackenhall-letters
+  4. delete print-backup
+
+What you may say:
+  Did somebody make a new user?                   yes
+  Did somebody change who may open the letters?   yes
+  Did somebody switch off a log?                  no sign of it
+  Did somebody read letters of patients?          we cannot know
+  Did somebody delete letters?                    we cannot know</div></div><div class="step"><p><strong>Minute 45: five sentences.</strong> Write them in <code>note.md</code>. No abbreviations, and nothing that you cannot prove.</p></div><div class="step"><p><strong>Minute 55: read them out loud</strong>, as if the newspaper were listening. Cross out each word that sounds better than it is. Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer for the director.</strong> "In the night, somebody used a stolen key to get into our computer system. We have switched off the key, and we are closing the other ways that this person opened. With this key, it was possible to read all letters to our patients. We do not know if letters were read or copied, because we did not record that, so we have to expect it. I will tell you more at twelve o'clock, and our data protection officer is already working on who has to be informed."</p></div><div class="callout tip"><p><strong>What did Dana do wrong?</strong> Nothing foolish: she saw a strange user and removed it. But the function with the changed code was still there, and at 09:35 it made the user again. In one sentence: &quot;The program that made this user is still changed, so let us bring back the old code first.&quot; She also deleted it without a copy of its rights.</p></div><div class="callout tip"><p><strong>The last line of the second report.</strong> At 09:14, the thief made a second key for the new user. If you had only switched off the first one, the second would still work. So list all keys of a user, always.</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the hour is up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def thiefs_events(events: list[dict], key: str, since: str) -&gt; list[dict]:
+    """All events that go back to the stolen key, in order. An event belongs to the thief if its login is
+
+    - the stolen key, at `since` or later, or
+    - something that an earlier "ok" event of the thief opened. This can also be a function: see "opens".
+    """
+    mine, found = {key}, []
+    for event in events:
+        if event["time"] &gt;= since and event["login"] in mine:
+            found.append(event)
+            if event["opens"] and event["result"] == "ok":
+                mine.add(event["opens"])
+    return found
+
+
+def closed_by(door: dict, step: dict) -&gt; bool:
+    """Does this step close this door? A door has "name", "kind", "of" and "since". A step has "time", "do" and "what".
+
+    "switch off"  closes the key with this name                      kind "key",      what = name
+    "revoke"      closes the logins of a role, if they began before  kind "login",    what = of
+    "restore"     brings back the old code or the old policy         kind "function" or "policy", what = name
+    "delete"      closes the keys of a user, if they began before    kind "key",      what = of
+
+    A login or a key that began after the step is a new door, so "revoke" and "delete" do not close it.
+    """
+    kinds = {"switch off": ["key"], "revoke": ["login"], "restore": ["function", "policy"], "delete": ["key"]}
+    if door["kind"] not in kinds[step["do"]]:
+        return False
+    if step["do"] in ("revoke", "delete"):
+        return door["of"] == step["what"] and door["since"] &lt; step["time"]
+    return door["name"] == step["what"]
+
+
+def still_open(doors: list[dict], steps: list[dict], now: str) -&gt; list[dict]:
+    """The doors that are open at `now`: they have not ended by themselves, and no step until `now` has closed them.
+
+    A door with "until" "" never ends by itself. At the time "until", the door is closed.
+    """
+    done = [step for step in steps if step["time"] &lt;= now]
+    return [door for door in doors if (not door["until"] or door["until"] &gt; now) and not any(closed_by(door, step) for step in done)]
+
+
+def plan(doors: list[dict]) -&gt; list[tuple[str, str]]:
+    """What to do for these doors, in the right order: [("switch off", "AKIA-PRINT"), ("revoke", "letters-reader"), ...]
+
+    A door that opens other doors has to close first. An older door can open a newer one, so go by "since".
+    A key of the user print-backup: ("delete", "print-backup"), because the thief made this user.
+    Any other key: ("switch off", name). A login: ("revoke", of). A function or a policy: ("restore", name).
+    Each step only once.
+    """
+    steps = []
+    for door in sorted(doors, key=lambda door: door["since"]):
+        if door["kind"] == "key":
+            step = ("delete", door["of"]) if door["of"] == "print-backup" else ("switch off", door["name"])
+        else:
+            step = ("revoke", door["of"]) if door["kind"] == "login" else ("restore", door["name"])
+        if step not in steps:
+            steps.append(step)
+    return steps
+
+
+def answer(question: dict, events: list[dict], logs: set[str]) -&gt; str:
+    """What may you say about it? A question has "action" and "log".
+
+    "we cannot know"  the log was not switched on
+    "yes"             one of these events has this action, and its result is "ok"
+    "no sign of it"   the log was on, and there is no such event
+    """
+    if question["log"] not in logs:
+        return "we cannot know"
+    return "yes" if any(event["action"] == question["action"] and event["result"] == "ok" for event in events) else "no sign of it"
+
+
+# ---- given: the doors, the questions and the report ----
+LOGS = {"management events"}   # the log of file reads was never switched on
+QUESTIONS = [
+    {"text": "Did somebody make a new user?", "action": "CreateUser", "log": "management events"},
+    {"text": "Did somebody change who may open the letters?", "action": "PutBucketPolicy", "log": "management events"},
+    {"text": "Did somebody switch off a log?", "action": "StopLogging", "log": "management events"},
+    {"text": "Did somebody read letters of patients?", "action": "GetObject", "log": "file events"},
+    {"text": "Did somebody delete letters?", "action": "DeleteObject", "log": "file events"},
+]
+
+
+def read(name: str) -&gt; list[dict]:
+    """Given: one dictionary for each line."""
+    with (HERE / name).open() as file:
+        return list(csv.DictReader(file))
+
+
+def doors_of(events: list[dict]) -&gt; list[dict]:
+    """Given: the stolen key, and everything that the thief's events opened."""
+    kinds = {"AssumeRole": "login", "CreateAccessKey": "key", "UpdateFunctionCode": "function", "PutBucketPolicy": "policy"}
+    first = {"name": KEY, "kind": "key", "of": "nightly-print", "since": STOLEN, "until": ""}
+    return [first] + [{"name": e["opens"], "kind": kinds[e["action"]], "of": e["target"], "since": e["time"], "until": e["until"]} for e in events if e["opens"] and e["result"] == "ok"]</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: what else could the thief have done?<span class="mini">20 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>The missing doors.</strong> The new user had every right for seven hours. Write a list of five other doors that somebody with such rights could open, and the event that would show each one. Table 1 in part 2 of session 1 is a good start.</p><p><strong>Another region.</strong> The free history shows one region at a time. In which regions would you look? How would you do it for all of them in a few minutes?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Keep going</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Do the hour again in a week</strong>, with a friend who plays Dana and the director and interrupts you.</li><li><strong>Do the AWS lab.</strong> You steal your own test key, switch it off, and measure how long the borrowed login still works.</li><li><strong>Write one page for your team:</strong> who may switch off a key at night, where the logs are, and who speaks. Then ask somebody else to use it without your help.</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 6 in your passport.</p><div class="quiz-q" data-answer="3"><p class="qtext">1 · You stop all older logins of a role. The stolen key still works. What happens?</p><button class="qopt" type="button">A · The thief is out</button><button class="qopt" type="button">B · The key stops working too</button><button class="qopt" type="button">C · Only new programs are refused</button><button class="qopt" type="button">D · The thief borrows the role again, and the new login works</button><p class="qwhy">The rule looks at the time of the login. A new login is not older. So the key goes first.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">2 · You find a user that nobody knows. What do you do before you delete it?</p><button class="qopt" type="button">A · Refuse everything it asks, and save a copy of its rights and keys</button><button class="qopt" type="button">B · Nothing, delete it at once</button><button class="qopt" type="button">C · Ask the user who they are</button><button class="qopt" type="button">D · Wait until the evening</button><p class="qwhy">A Deny is quick and loses nothing. After deleting, you cannot see any more what the user was allowed to do.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">3 · The log of file reads was never on. The director asks: were letters read? What do you say?</p><button class="qopt" type="button">A · No, we have found no sign of it</button><button class="qopt" type="button">B · Yes, all of them</button><button class="qopt" type="button">C · We cannot know. It was possible, so we have to expect it</button><button class="qopt" type="button">D · I cannot talk about it</button><p class="qwhy">No sign in a log that was off means nothing. Say what was possible, and what follows from it.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">IAM User Guide: revoking role sessions, temporary credentials</span><span class="note">AWSRevokeOlderSessions, 30 seconds; read 2026-12-26. Not run</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS CloudTrail User Guide: event history</span><span class="note">90 days, one region at a time; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Certified Security - Specialty exam guide, SCS-C03</span><span class="note">Domain 2 in part: a plan, evidence, closing, recovery</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">General Data Protection Regulation, articles 33 and 34</span><span class="note">72 hours, and informing people. Not legal advice</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Investigating a server's disk and memory</span><span class="note">Explained shortly, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The events, names and messages are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 6 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>One person decides</b><span>And does not type.</span></div><div class="cheat-item"><b>Save, then delete</b><span>The copy comes first.</span></div><div class="cheat-item"><b>Close what opens others</b><span>Key, then logins, code, user.</span></div><div class="cheat-item"><b>Older logins only</b><span>The rule does not stop a new one.</span></div><div class="cheat-item"><b>Three answers</b><span>Yes, no sign, we cannot know.</span></div><div class="cheat-item"><b>Say when you call again</b><span>And then call.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">What next</span><p>A real account. In the AWS lab, you steal your own test key, borrow a role with it, and switch the key off. Then you find out for yourself if the thief is still inside.</p></div>
+<footer class="pagefoot"><span>Session 6 of 6 · learn-aws-security-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="05-one-rule-for-every-account.html">← Prev: One rule for every account</a> &nbsp;·&nbsp; <a href="aws-lab.html">Next: AWS lab: be the thief, then the defender →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

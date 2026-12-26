@@ -1,0 +1,8 @@
+time,who,login,action,target,address,result,opens,until
+09:22,dana,ASIA-D20,DeleteAccessKey,print-backup,198.51.100.77,ok,,
+09:22,dana,ASIA-D20,DeleteUser,print-backup,198.51.100.77,ok,,
+09:24,print-backup,AKIA-NEW-2,ListUsers,,203.0.113.77,denied,,
+09:35,new-clinic,letters-new-clinic,CreateUser,print-backup,inside AWS,ok,,
+09:35,new-clinic,letters-new-clinic,CreateAccessKey,print-backup,inside AWS,ok,AKIA-NEW-3,
+09:35,new-clinic,letters-new-clinic,PutUserPolicy,print-backup,inside AWS,ok,,
+09:38,print-backup,AKIA-NEW-3,GetCallerIdentity,,203.0.113.77,ok,,

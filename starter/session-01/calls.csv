@@ -1,0 +1,11 @@
+who,action,resource,times
+nightly-print,s3:GetObject,arn:aws:s3:::brackenhall-print-queue/tonight.csv,31
+nightly-print,sts:AssumeRole,arn:aws:iam::111122223333:role/letters-reader,31
+letters-reader,s3:ListBucket,arn:aws:s3:::brackenhall-letters,31
+letters-reader,s3:GetObject,arn:aws:s3:::brackenhall-letters/2026-07/L-5120.pdf,1874
+letters-reader,s3:GetObject,arn:aws:s3:::brackenhall-letters/2025-11/L-3307.pdf,1
+release-bot,sts:AssumeRole,arn:aws:iam::111122223333:role/letters-release,4
+letters-release,lambda:UpdateFunctionCode,arn:aws:lambda:eu-west-1:111122223333:function:letters-new-clinic,4
+archive-job,sts:AssumeRole,arn:aws:iam::111122223333:role/letters-archive,4
+letters-archive,s3:GetObject,arn:aws:s3:::brackenhall-backup/2026-07-05.zip,4
+new-clinic,iam:CreateUser,arn:aws:iam::111122223333:user/print-orchard-road,1

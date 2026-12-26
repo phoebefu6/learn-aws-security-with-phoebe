@@ -1,0 +1,106 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Brackenhall security lab. A bucket with invented letters, its own KMS key, a trail, a test user and a role. Constructed example.
+
+Resources:
+  # The key of the letters. The account may use it, so each role also needs its own Allow.
+  Key:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Brackenhall lab, locks the letters
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root" }
+            Action: kms:*
+            Resource: "*"
+
+  Letters:
+    Type: AWS::S3::Bucket
+    Properties:
+      # No S3 Bucket Key, so that S3 asks KMS for each file, and you can see it in the log.
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - BucketKeyEnabled: false
+            ServerSideEncryptionByDefault: { SSEAlgorithm: aws:kms, KMSMasterKeyID: !GetAtt Key.Arn }
+      PublicAccessBlockConfiguration:
+        { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+
+  Logs:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+
+  LogsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Logs
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudtrail.amazonaws.com }
+            Action: s3:GetBucketAcl
+            Resource: !GetAtt Logs.Arn
+            Condition: { StringEquals: { "aws:SourceArn": !Sub "arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/brackenhall-lab" } }
+          - Effect: Allow
+            Principal: { Service: cloudtrail.amazonaws.com }
+            Action: s3:PutObject
+            Resource: !Sub "${Logs.Arn}/AWSLogs/${AWS::AccountId}/*"
+            Condition:
+              StringEquals:
+                "s3:x-amz-acl": bucket-owner-full-control
+                "aws:SourceArn": !Sub "arn:${AWS::Partition}:cloudtrail:${AWS::Region}:${AWS::AccountId}:trail/brackenhall-lab"
+
+  # Only the file events of the letters bucket. The management events are in the free history already.
+  Trail:
+    Type: AWS::CloudTrail::Trail
+    DependsOn: LogsPolicy
+    Properties:
+      TrailName: brackenhall-lab
+      S3BucketName: !Ref Logs
+      IsLogging: true
+      EnableLogFileValidation: true
+      AdvancedEventSelectors:
+        - Name: Who opens a letter
+          FieldSelectors:
+            - { Field: eventCategory, Equals: [Data] }
+            - { Field: resources.type, Equals: ["AWS::S3::Object"] }
+            - { Field: resources.ARN, StartsWith: [!Sub "${Letters.Arn}/"] }
+
+  # The test user has no rights of its own. The role trusts it by name.
+  Printer:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: brackenhall-lab-printer
+
+  Reader:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: brackenhall-lab-reader
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { AWS: !GetAtt Printer.Arn }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-letters
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub "${Letters.Arn}/*"
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: !GetAtt Key.Arn
+
+Outputs:
+  Letters: { Value: !Ref Letters }
+  Logs: { Value: !Ref Logs }
+  Key: { Value: !Ref Key }
+  Role: { Value: !GetAtt Reader.Arn }

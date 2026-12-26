@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 3 of 6. AWS KMS in practice: key policies, who can really open a file, what happens when a key is deleted, automatic change of passwords, and copies that nobody can delete. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The key to the letters - learn aws security with phoebe">
+<meta property="og:description" content="Session 3 of 6. AWS KMS in practice: key policies, who can really open a file, what happens when a key is deleted, automatic change of passwords, and copies that nobody can delete. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-security-with-phoebe/courses/03-the-key-to-the-letters.html">
+<!-- social:end -->
+<title>Session 3 · The key to the letters - learn aws security with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-security-with-phoebe</a> / Session 3 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Security in Depth with Phoebe · Session 3 of 6</div>
+<h1>The key to <span class="accent">the letters</span></h1>
+<p class="sub">Everything is encrypted, but who can open it? This session shows the two locks on every file, and how a deleted key can destroy a backup.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Two locks, keys, copies</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">It is September now. After the night in July, Brackenhall Clinics locked its files with KMS keys of its own. The IT team is proud: &quot;Now everything is encrypted.&quot; The director asks two better questions: who can open a letter today? And can we still open last year's backup?</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A table that shows who can really open each file, and the name of a backup that nobody will be able to open next week.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers two locks: the file rule and the key rule</span><h2>Encrypted, but for whom?</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">S3 encrypts every new file, also if you do nothing. This helps if somebody steals a disk from AWS. It does not help against a stolen login, because S3 opens the file for everybody whom the file rule allows. With your <strong>own KMS key</strong>, there is a second rule.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A letter in S3 is locked with a small data key. The data key lies next to the letter, and it is locked with your KMS key, which never leaves KMS. Whoever wants the letter needs a yes from the file rule and a yes from the key rule.">
+<defs><filter id="caSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="caAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.caH{font:800 13px Inter,sans-serif;fill:#1B2038}.caS{font:400 12px Inter,sans-serif;fill:#1B2038}.caA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#caSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="104" width="150" height="66" rx="10" fill="#FFFFFF"/><rect x="262" y="30" width="230" height="214" rx="10" fill="#F0F3FC"/><rect x="282" y="72" width="190" height="54" rx="10" fill="#FFFFFF"/><rect x="282" y="160" width="190" height="58" rx="10" fill="#86DDB8"/><rect x="600" y="140" width="240" height="96" rx="10" fill="#C3CCEA"/><path d="M178 126 C210 110 240 100 276 100" marker-end="url(#caAr)"/><path d="M476 190 L594 190" marker-end="url(#caAr)"/><path d="M596 212 L480 212" marker-end="url(#caAr)"/></g>
+<text class="caH" x="40" y="132">letters-reader</text><text class="caS" x="40" y="152">wants the letter</text><text class="caA" x="282" y="54">BUCKET IN S3</text><text class="caH" x="298" y="96">The letter, locked</text><text class="caS" x="298" y="115">lock 1: the file rule</text><text class="caH" x="298" y="185">A small key, locked</text><text class="caS" x="298" y="205">lies next to the letter</text><text class="caA" x="616" y="130">AWS KMS</text><text class="caH" x="616" y="172">Your key</text><text class="caS" x="616" y="193">lock 2: the key rule</text><text class="caS" x="616" y="213">each use is written down</text><text class="caS" x="506" y="182">&quot;open it&quot;</text><text class="caS" x="508" y="232">the small key</text></svg><figcaption>🔍 Click to zoom - the big key never leaves KMS. It only opens the small one</figcaption></figure>
+<p><strong>Try it.</strong> The role has every right in its own policy, and the letter stays closed. Why?</p>
+<div class="lp-box" id="locks-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>The key has the last word<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>For most things in AWS, the policy of a role is enough. For a KMS key it is not. The <strong>key policy</strong> must say yes, in one of two ways:</p><ul><li>It names the role. Then the role needs no Allow of its own.</li><li>It names the whole account. Then each role also needs an Allow in its own policy.</li></ul><p>The second is the normal beginning when you create a key with a program. It means: everybody with <code>*</code> in their policy can open your letters.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Users and keepers<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Separate the people who <strong>use</strong> a key from the people who <strong>manage</strong> it:</p><div class='prompt-box good'><span class='label'>★ Two parts of a key policy</span>{"Effect": "Allow",
+ "Principal": {"AWS": "arn:aws:iam::111122223333:role/letters-reader"},
+ "Action": "kms:Decrypt", "Resource": "*"},
+{"Effect": "Allow",
+ "Principal": {"AWS": "arn:aws:iam::111122223333:role/key-keeper"},
+ "Action": ["kms:PutKeyPolicy", "kms:DisableKey", "kms:ScheduleKeyDeletion"],
+ "Resource": "*"}</div><p>The key keeper cannot read letters. But a keeper may change the policy, and could add their own name. So this event has to reach a second person.</p><p>If the only name in a policy is deleted, nobody can manage the key any more. Then you need AWS Support. This page has not run the policy on a real account.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>One key or many?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>A KMS key costs $1 a month. One key for each kind of data is a good start: letters, visits, backups. In the drill, the new backup uses the key of the letters. If somebody deletes this key, the letters <strong>and</strong> their backup are lost on the same day.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers changing, switching off and deleting keys</span><h2>Off is a door, deleted is a fire</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">You can <strong>switch off</strong> a key. Then nobody can open the files, and you can switch it on again. If you <strong>delete</strong> it, everything that it has locked is lost for ever. So AWS makes you wait for 7 to 30 days.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On 1 September somebody plans to delete the key of the old backup. From that moment nobody can use it. Until 21 September you can cancel this. After that, the key is gone and the backup can never be opened.">
+<defs><filter id="cbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="cbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.cbH{font:800 13px Inter,sans-serif;fill:#1B2038}.cbS{font:400 12px Inter,sans-serif;fill:#1B2038}.cbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#cbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="120" y="70" width="470" height="60" rx="10" fill="#E6F8F0"/><rect x="590" y="70" width="250" height="60" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><path d="M40 166 L850 166" marker-end="url(#cbAr)"/><path d="M120 160 L120 172"/><path d="M410 160 L410 172"/><path d="M590 160 L590 172"/><path d="M410 54 L410 178" stroke="#5A6BAF" stroke-width="4"/></g>
+<text class="cbH" x="136" y="96">Nobody can use the key</text><text class="cbS" x="136" y="116">You can still cancel</text><text class="cbH" x="606" y="96">The key is gone</text><text class="cbS" x="606" y="116">The backup is only noise</text><text class="cbH" x="346" y="40">14 Sep: you look today</text><text class="cbS" x="84" y="194">1 Sep: planned</text><text class="cbS" x="552" y="194">21 Sep: deleted</text></svg><figcaption>🔍 Click to zoom - the backup breaks on the first day, but you can still save it for some time</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Before you delete a key<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><ol><li><strong>Switch it off first</strong>, and wait. If something breaks, you hear about it and switch it on again.</li><li><strong>Look for its last use</strong> in CloudTrail. But a yearly backup does not appear in 90 days of history.</li><li><strong>Look for the files.</strong> An old backup makes no events at all. It lies there and needs the key only on the worst day of the year.</li></ol></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Changing a key<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>KMS can change the secret part of a key automatically, once a year if you do not choose another time. The old parts stay, so old files still open, and you do not have to lock anything again. This limits how much is locked with one secret. It does not throw anybody out: who had the right before, still has it.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Your own key material<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>You can bring your own secret into KMS. This is called <strong>imported key material</strong>. You can give it an end date, and you can delete it at once, without the waiting time. That is an advantage and a danger. Keep a copy outside of AWS, because AWS has none for you.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers passwords that change, copies that stay</span><h2>Two more things that a thief wants</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Next to the letters, a thief looks for passwords in programs. And somebody who wants money from you looks for the backups first.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Passwords that change by themselves<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>AWS Secrets Manager</strong> keeps a password outside of the program, and can change it on a plan. The program asks for it when it needs it. So a copy from last month no longer works.</p><p>Two things go wrong in practice. A program that keeps the old password in memory stops working after a change: let it ask again when the login fails. And whoever may read the secret gets the new password too. Change the rights first, and then the password.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Copies that nobody can delete<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>S3 Object Lock</th><th>Who can delete the file early?</th></tr><tr><td><strong>Governance mode</strong></td><td>People with a special right</td></tr><tr><td><strong>Compliance mode</strong></td><td>Nobody, not even the root user of the account</td></tr><tr><td><strong>Legal hold</strong></td><td>Nobody, until somebody with the right removes the hold</td></tr></table><p>Test with a time of one day. In compliance mode, a wrong date of ten years stays for ten years, and you pay for the storage. And remember lock 2: a file that nobody can delete is still lost if somebody deletes its key.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Data that does not belong there<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Amazon Macie</strong> looks for personal data in S3, such as names and card numbers. <strong>CloudWatch Logs</strong> can hide such data in log lines, so that a program that writes too much does less harm.</p><p><a href="https://phoebefu6.github.io/learn-cross-account-data-sharing-with-phoebe/">Cross-Account Data Sharing ↗</a>, session 4, uses keys between two accounts.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>&quot;Is it encrypted?&quot; is the wrong question.</strong> Every customer asks it, and the answer is always yes. Say yes, and then answer the better one: &quot;These two roles can open the letters, this one role manages the key, and each opening is written down.&quot; Then you have said something.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Two locks</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get six roles, four keys and six files. Find out who can really open what, and what will be lost next week. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="3" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>rules.json</code> and <code>files.csv</code> in <code>starter/session-03</code>. The role <code>admin</code> may do everything. Do you think it can open a letter?</p><div class="prompt-box good"><span class="label">★ files.csv</span>file,arn,key
+letters of July,...brackenhall-letters/2026-07/L-5120.pdf,letters
+list of visits,...brackenhall-visits/2026-09-14.csv,visits
+backup of 2026,...brackenhall-backup/2026-09-06.zip,letters
+backup of 2025,...brackenhall-backup/2025-12-28.zip,backup-2025
+old posters,...brackenhall-posters/flu.png,posters
+opening times,...brackenhall-web/times.html,</div></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-03
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> <code>key_allows</code> is the longest one. Follow its four rules in order. The others are short.</p><div class="prompt-box good"><span class="label">★ The five functions</span>key_allows(key, who, action)     the key rule
+can_open(who, file, keys)        both locks
+readers(files, people, keys)     who can open each file
+lost(files, keys, day)           what nobody can open again
+keepers(key, people)             who may change or delete the key</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. Compare the two columns. For whom did the second lock make a difference? And which file says &quot;nobody&quot;?</p><div class="prompt-box good"><span class="label">★ What you should see</span>file            only the file rule                                        both locks
+letters of July letters-reader, letters-archive, analyst, helpdesk, admin letters-reader, letters-archive
+list of visits  analyst, helpdesk, admin                                  analyst, admin
+backup of 2026  letters-archive, analyst, helpdesk, admin                 letters-archive
+backup of 2025  letters-archive, analyst, helpdesk, admin                 nobody
+old posters     analyst, helpdesk, admin                                  nobody
+opening times   analyst, helpdesk, admin                                  analyst, helpdesk, admin
+
+key           state             who may change or delete it
+letters       Enabled           key-keeper
+visits        Enabled           admin
+backup-2025   PendingDeletion   admin
+posters       Disabled          admin
+
+lost for ever on 2026-09-14: nothing
+lost for ever on 2026-09-21: backup of 2025</div></div><div class="step"><p><strong>Tell the director (3 min).</strong> Out loud, in under a minute: who can open the letters, what must happen before 21 September, and what would you change next? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "Two programs can open the letters: the printer and the archive. Not the help desk, and not even the administrator. But there is a problem. Somebody has planned to delete the key of last year's backup. Nobody can open it now, and from 21 September it is lost for ever. We can stop this today with one click. Please let me do that first, and then we ask who planned it, and why."</p></div><div class="callout tip"><p><strong>The posters say &quot;nobody&quot; too.</strong> But this key is only switched off. Nothing is lost, and there is no hurry. The two lines look the same in the table, and they are very different for the clinic.</p></div><div class="callout tip"><p><strong>The list of visits is the weak one.</strong> Its key trusts the whole account. So the analyst opens it, because a policy with stars allows it. The help desk was stopped by a Deny in the key policy. If a new role with stars comes tomorrow, it can open the list too.</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def key_allows(key: dict, who: dict, action: str) -&gt; bool:
+    """Do the rules let `who` do this with the key? A rule of the key has "Effect", "Principal" (a list) and "Action".
+
+    1. A "Deny" for this action, for `who` or for ROOT, in the key policy: no. A "Deny" in the policy of `who`: no.
+    2. The key policy allows `who` by name (who["arn"] is in "Principal"): yes.
+    3. The key policy allows ROOT: only if the policy of `who` says "Allow" for key["arn"].
+    4. Otherwise: no. The policy of `who` alone is never enough.
+    """
+    rules = [rule for rule in key["policy"] if matches(rule["Action"], action)]
+    named = {rule["Effect"] for rule in rules if who["arn"] in rule["Principal"]}
+    account = {rule["Effect"] for rule in rules if ROOT in rule["Principal"]}
+    own = decide(who["policy"], action, key["arn"])
+    if "Deny" in named | account or own == "Deny":
+        return False
+    return "Allow" in named or ("Allow" in account and own == "Allow")
+
+
+def can_open(who: dict, file: dict, keys: dict) -&gt; bool:
+    """Can `who` open this file today? Both locks must open:
+
+    - the policy of `who` allows "s3:GetObject" for file["arn"]
+    - if the file has a key: the key is "Enabled", and it allows "kms:Decrypt"
+    """
+    if decide(who["policy"], "s3:GetObject", file["arn"]) != "Allow":
+        return False
+    if not file["key"]:
+        return True
+    key = keys[file["key"]]
+    return key["state"] == "Enabled" and key_allows(key, who, "kms:Decrypt")
+
+
+def readers(files: list[dict], people: dict, keys: dict) -&gt; dict[str, list[str]]:
+    """For each file: the names of all who can open it. {file["file"]: [names]}"""
+    return {file["file"]: [name for name, who in people.items() if can_open(who, file, keys)] for file in files}
+
+
+def lost(files: list[dict], keys: dict, day: str) -&gt; list[str]:
+    """The files that nobody can ever open again from this day on: their key is gone on or before `day`.
+
+    A key that is only "Disabled" can be switched on again, so its files are not lost.
+    """
+    gone = {name for name, key in keys.items() if key["gone_on"] and key["gone_on"] &lt;= day}
+    return [file["file"] for file in files if file["key"] in gone]
+
+
+def keepers(key: dict, people: dict) -&gt; list[str]:
+    """Who may change the policy of the key ("kms:PutKeyPolicy") or plan to delete it ("kms:ScheduleKeyDeletion")?"""
+    actions = ("kms:PutKeyPolicy", "kms:ScheduleKeyDeletion")
+    return [name for name, who in people.items() if any(key_allows(key, who, action) for action in actions)]
+
+
+# ---- given: the report ----</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: one key too many<span class="mini">15 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Together or apart?</strong> Write a function that finds each key that locks both a file and its backup. Which one is it here?</p><p><strong>The administrator's way in.</strong> The admin cannot open a letter. But could the admin become somebody who can? In this account, the trust rules of session 1 decide. Write down one way, and how you would notice it.</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 4</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Give it both files and ask who can open the letters. Does it look at the key policy, or only at the policies of the roles?</li><li><strong>Ask at work:</strong> which key locks your most important backup? Who could delete this key? When did somebody last open the backup, as a test?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 3 in your passport.</p><div class="quiz-q" data-answer="3"><p class="qtext">1 · A role has a policy that allows everything. The key policy names only two other roles. Can the role open the file?</p><button class="qopt" type="button">A · Yes, everything is allowed</button><button class="qopt" type="button">B · Yes, if it is an administrator</button><button class="qopt" type="button">C · Only for 90 days</button><button class="qopt" type="button">D · No, the key policy must allow it</button><p class="qwhy">A key does not trust the account by itself. If its policy does not say yes, no other policy helps.</p></div><div class="quiz-q" data-answer="1"><p class="qtext">2 · Somebody planned to delete a key. The day is next week. What works today?</p><button class="qopt" type="button">A · Everything, until next week</button><button class="qopt" type="button">B · Nothing that needs this key, but you can cancel the deletion</button><button class="qopt" type="button">C · Only the backups</button><button class="qopt" type="button">D · Only for the root user</button><p class="qwhy">From the first day of the waiting time, nobody can use the key. This is your chance to notice.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · A thief had the right to use a key. The key changes its secret automatically tonight. What does this change for the thief?</p><button class="qopt" type="button">A · Nothing: the right is still there</button><button class="qopt" type="button">B · The thief is out</button><button class="qopt" type="button">C · Old files cannot be opened any more</button><button class="qopt" type="button">D · The thief can open only old files</button><p class="qwhy">Changing the secret does not change who may use the key. Take the right away.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS KMS Developer Guide: key policies, default key policy, rotation, deleting keys, key states</span><span class="note">Both ways to allow, 7 to 30 days; read 2026-12-26. Not run</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon S3 User Guide: encryption with KMS keys, Object Lock</span><span class="note">Encryption by default, modes; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Secrets Manager User Guide: rotation</span><span class="note">Read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS price list for KMS</span><span class="note">$1 a month for a key; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Certified Security - Specialty exam guide, SCS-C03</span><span class="note">Domain 5 in part: keys, secrets, protection of stored data</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">CloudHSM, certificates, Macie</span><span class="note">Named or explained shortly, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The rules, keys and files are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 3 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Two locks</b><span>The file rule and the key rule.</span></div><div class="cheat-item"><b>The key has the last word</b><span>A role with every right may still get a no.</span></div><div class="cheat-item"><b>Users and keepers</b><span>Not the same people.</span></div><div class="cheat-item"><b>Off first</b><span>Deleting is for ever.</span></div><div class="cheat-item"><b>Backup and key</b><span>Never the same key for both copies.</span></div><div class="cheat-item"><b>Who, not if</b><span>Say who can open it.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>In, across and out. A thief does not always need a key. Next, one computer guesses passwords at your front door, and it hides behind the fact that a whole clinic uses one address.</p></div>
+<footer class="pagefoot"><span>Session 3 of 6 · learn-aws-security-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="02-would-you-have-noticed.html">← Prev: Would you have noticed?</a> &nbsp;·&nbsp; <a href="04-in-across-and-out.html">Next: In, across and out →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+ "units": {
+  "Root": {
+   "parent": null,
+   "policies": []
+  },
+  "Clinics": {
+   "parent": "Root",
+   "policies": []
+  },
+  "Security": {
+   "parent": "Root",
+   "policies": []
+  },
+  "Playground": {
+   "parent": "Root",
+   "policies": []
+  }
+ },
+ "accounts": {
+  "company": {
+   "parent": "Root",
+   "management": true
+  },
+  "security-log": {
+   "parent": "Security",
+   "management": false
+  },
+  "mill-lane": {
+   "parent": "Clinics",
+   "management": false
+  },
+  "harbour-street": {
+   "parent": "Clinics",
+   "management": false
+  },
+  "station-view": {
+   "parent": "Clinics",
+   "management": false
+  },
+  "orchard-road": {
+   "parent": "Clinics",
+   "management": false
+  },
+  "try-things": {
+   "parent": "Playground",
+   "management": false
+  }
+ }
+}

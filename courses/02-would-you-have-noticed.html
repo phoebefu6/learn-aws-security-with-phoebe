@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Find a stolen AWS key in the logs. CloudTrail management events and file events, flow logs, GuardDuty and Security Hub, and simple rules that find a visitor who does not belong. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Would you have noticed? - learn aws security with phoebe">
+<meta property="og:description" content="Session 2 of 6. Find a stolen AWS key in the logs. CloudTrail management events and file events, flow logs, GuardDuty and Security Hub, and simple rules that find a visitor who does not belong. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-security-with-phoebe/courses/02-would-you-have-noticed.html">
+<!-- social:end -->
+<title>Session 2 · Would you have noticed? - learn aws security with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-security-with-phoebe</a> / Session 2 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Security in Depth with Phoebe · Session 2 of 6</div>
+<h1>Would you have <span class="accent">noticed?</span></h1>
+<p class="sub">The thief worked at night, between the normal jobs. This session shows which logs exist, how to find a visitor who does not belong, and what no log can tell you.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Logs, signs, alarms</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">Nobody at Brackenhall Clinics noticed anything on 20 July. The print company called at nine in the morning. But every call of the thief was written down at 02:10, in a log that AWS keeps for free. The thief's 11 lines were between 31 others, and nobody looked.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A small program that finds the visitor among the normal jobs of the night, and a list of questions that this log can never answer.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers which logs exist, and which are off</span><h2>What AWS writes down, and what it does not</h2><span class="tag concept">5 min live</span></div>
+<p class="lede"><strong>CloudTrail</strong> keeps the calls to AWS. Calls that change or list something are <strong>management events</strong>. You see them for 90 days, free, without doing anything. Opening a file is a <strong>data event</strong>, and these are off until you switch them on.</p>
+<p><strong>Try it.</strong> Choose a question. What should you have switched on before the night?</p>
+<div class="lp-box" id="logs-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Four logs to know<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Log</th><th>What it answers</th><th>On from the start?</th></tr><tr><td><strong>CloudTrail, management events</strong></td><td>Who borrowed a role, made a user, changed a rule?</td><td>Yes, for 90 days. For longer, make a trail</td></tr><tr><td><strong>CloudTrail, data events</strong></td><td>Who opened this file? Who ran this function?</td><td>No. $0.10 for 100,000 events</td></tr><tr><td><strong>VPC flow logs</strong></td><td>Which addresses did the server talk to, and how much?</td><td>No</td></tr><tr><td><strong>Resolver query logs</strong></td><td>Which names did the server look up?</td><td>No</td></tr></table><p>The free history shows one region at a time. A thief may work in a region that you never use. A trail can collect all regions.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Keep the log where the thief cannot reach it<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Somebody with every right can switch off a trail and empty its bucket. So send the logs to a bucket in <strong>another account</strong>, where few people may do anything. Switch on <strong>log file validation</strong> too. Then you can prove later that no line was changed.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>A quiet trace: the encryption key<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>There is a second way to see that a file was opened. If your files are locked with your own KMS key, S3 has to ask for this key. This makes a <code>Decrypt</code> event, and it is in the free history, with the name of the file.</p><p>But if the bucket uses an <strong>S3 Bucket Key</strong> to save money, S3 asks less often, and the event names only the bucket. The letters of Brackenhall Clinics had no key of their own in July. You change that in session 3.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers rules that find a stolen key</span><h2>One sign is noise, three are a visitor</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">A new address alone means little: the computer that builds your software gets a new one every time. One refused call means little too. But a new address, a new kind of question and a refused call, all from one visitor, are worth a phone call.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The night from 20:00 to 09:00. On the upper line are the normal jobs: a release at 21:30, a colleague at 22:40, the printer at 01:00 and the archive at 03:00. On the lower line is the visitor from an unknown address, between 02:10 and 03:24.">
+<defs><filter id="baSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="baAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.baH{font:800 13px Inter,sans-serif;fill:#1B2038}.baS{font:400 12px Inter,sans-serif;fill:#1B2038}.baA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#baSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="40" width="840" height="78" rx="10" fill="#F0F3FC"/><rect x="20" y="134" width="840" height="78" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><circle cx="148" cy="92" r="8" fill="#C3CCEA"/><circle cx="218" cy="92" r="8" fill="#C3CCEA"/><circle cx="355" cy="92" r="8" fill="#C3CCEA"/><circle cx="473" cy="92" r="8" fill="#C3CCEA"/><circle cx="424" cy="186" r="8" fill="#86DDB8"/><circle cx="441" cy="186" r="8" fill="#86DDB8"/><circle cx="458" cy="186" r="8" fill="#86DDB8"/><circle cx="497" cy="186" r="8" fill="#86DDB8"/><path d="M40 232 L850 232" marker-end="url(#baAr)"/></g>
+<text class="baA" x="36" y="30">KNOWN ADDRESSES</text><text class="baA" x="36" y="160">AN ADDRESS THAT NOBODY KNOWS</text><text class="baS" x="124" y="72">release</text><text class="baS" x="204" y="72">Dana</text><text class="baS" x="337" y="72">printer</text><text class="baS" x="453" y="72">archive</text><text class="baS" x="515" y="190">02:10 to 03:24: borrows two roles, changes code, new user</text><text class="baS" x="62" y="254">20:00</text><text class="baS" x="280" y="254">00:00</text><text class="baS" x="516" y="254">04:00</text><text class="baS" x="776" y="254">08:30</text></svg><figcaption>🔍 Click to zoom - the same night: normal jobs above, and one visitor below</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Follow the login back<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>The thief uses four names in this night. What joins them is the login. When somebody borrows a role, the event shows the old login and the new one:</p><div class='prompt-box good'><span class='label'>★ One event, shortened</span>{
+  "eventTime": "2026-07-20T02:25:00Z",
+  "eventName": "AssumeRole",
+  "sourceIPAddress": "203.0.113.77",
+  "userIdentity": {"userName": "nightly-print", "accessKeyId": "AKIA-PRINT"},
+  "requestParameters": {"roleArn": "arn:aws:iam::111122223333:role/letters-reader"},
+  "responseElements": {"credentials": {"accessKeyId": "ASIA-R99"}}
+}</div><p>Search for the new one, and you find the next step. In the real log, these numbers have 20 characters.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Where the chain breaks<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>The thief changed the code of a function. At 02:35, the function made the new user. In the log, this was the function and not the thief: a known role, from inside AWS, with a call that it had made before. Your rules give it no sign at all.</p><p>So look for the bridge: who changed this code last? And who made this key?</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Which signs are good ones?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Sign</th><th>What it often means</th></tr><tr><td><strong><code>GetCallerIdentity</code> from a program that never asks this</strong></td><td>Somebody found a key and wants to know whose it is</td></tr><tr><td><strong>Many different calls that are refused</strong></td><td>Somebody is trying what works</td></tr><tr><td><strong>A new user or a new key at night</strong></td><td>Somebody wants to come back</td></tr><tr><td><strong>A log is switched off</strong></td><td>Always call somebody</td></tr></table><p>Learn what is normal for each key first. A program does the same thing every night, so it is easy. For people, such rules are wrong much more often.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers GuardDuty, Security Hub, and an alarm that arrives</span><h2>Let AWS look too, but decide who gets up</h2><span class="tag concept">5 min live</span></div>
+<p class="lede"><strong>GuardDuty</strong> looks for strange behaviour all the time. It reads its own copy of the calls, the network traffic and the names that servers look up. You do not need a trail for it.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Each call to AWS goes to CloudTrail. The free history keeps management events for 90 days. A trail writes them to a bucket in another account. File events go there only if you switch them on. GuardDuty reads its own copy. Both lead to an alarm that a person sees.">
+<defs><filter id="bbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="bbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.bbH{font:800 13px Inter,sans-serif;fill:#1B2038}.bbS{font:400 12px Inter,sans-serif;fill:#1B2038}.bbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#bbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="116" width="130" height="64" rx="10" fill="#FFFFFF"/><rect x="230" y="30" width="230" height="62" rx="10" fill="#C3CCEA"/><rect x="230" y="118" width="230" height="62" rx="10" fill="#C3CCEA"/><rect x="230" y="206" width="230" height="62" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="540" y="162" width="150" height="62" rx="10" fill="#FFFFFF"/><rect x="540" y="56" width="150" height="62" rx="10" fill="#E6F8F0"/><rect x="752" y="108" width="108" height="64" rx="10" fill="#86DDB8"/><path d="M156 138 C190 120 196 70 224 62" marker-end="url(#bbAr)"/><path d="M156 148 L224 148" marker-end="url(#bbAr)"/><path d="M156 158 C190 176 196 226 224 236" marker-end="url(#bbAr)"/><path d="M462 150 C500 154 510 176 534 184" marker-end="url(#bbAr)"/><path d="M462 236 C500 230 510 212 534 204" marker-end="url(#bbAr)"/><path d="M692 88 C720 92 730 112 747 126" marker-end="url(#bbAr)"/><path d="M692 190 C720 186 730 168 747 156" marker-end="url(#bbAr)"/></g>
+<text class="bbH" x="40" y="144">Every call</text><text class="bbS" x="40" y="164">to AWS</text><text class="bbH" x="246" y="57">Free history</text><text class="bbS" x="246" y="77">90 days, always on</text><text class="bbH" x="246" y="145">Trail</text><text class="bbS" x="246" y="165">as long as you want</text><text class="bbH" x="246" y="233">File events</text><text class="bbS" x="246" y="253">off until you switch them on</text><text class="bbH" x="556" y="189">Bucket</text><text class="bbS" x="556" y="209">in another account</text><text class="bbH" x="556" y="83">GuardDuty</text><text class="bbS" x="556" y="103">reads its own copy</text><text class="bbH" x="766" y="136">A person</text><text class="bbS" x="766" y="156">sees it</text></svg><figcaption>🔍 Click to zoom - who keeps what, and how it reaches a person</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Which AWS tool does what<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Tool</th><th>What it is for</th></tr><tr><td><strong>GuardDuty</strong></td><td>Finds signs of a thief. Reading file events is an extra that you can add. 30 days free for each account and region</td></tr><tr><td><strong>Security Hub</strong></td><td>Collects findings from several tools in one list</td></tr><tr><td><strong>Detective</strong></td><td>Shows what belongs together after a finding</td></tr><tr><td><strong>Security Lake</strong></td><td>Keeps logs from many places in one common form, called OCSF</td></tr><tr><td><strong>CloudTrail Lake</strong></td><td>Questions in SQL. <strong>Closed to new customers</strong> since 31 May 2026. The exam guide still names it</td></tr></table><p>With a trail in a bucket, Amazon Athena answers questions in SQL too.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>A finding that nobody reads<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Decide three things before you switch a tool on. <strong>Who</strong> gets the message, also at 02:30? <strong>What</strong> may this person do at once, without asking? And <strong>how many</strong> messages a week can the team really read?</p><p>In the drill, one sign gives you five visitors in one night, and two signs give you two. If every night brings five false ones, nobody looks at the sixth.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>From the log to a phone<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>GuardDuty sends its findings to Amazon EventBridge. There, a rule can pick the serious ones and send a message with Amazon SNS, or start a function that switches off a key. Be careful with the second: one false finding, and tonight no letter is printed.</p><p><a href="https://phoebefu6.github.io/learn-aws-release-with-phoebe/">Run It and Release It ↗</a>, session 1, shows what makes a useful alarm. <a href="https://phoebefu6.github.io/learn-cyber-security-with-phoebe/">Cyber Security ↗</a> writes such rules for database logs.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>&quot;We have not seen anything&quot; is not an answer.</strong> A customer asks if somebody opened their files. If file events were off, the right answer is: &quot;We cannot know. We have not recorded it.&quot; It is not a nice sentence. But &quot;we have no evidence of that&quot; sounds like a no, and later somebody will ask why you said it.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Find the visitor</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get two weeks of normal work and the events of one night. Learn what is normal, find the visitor, and follow the logins back to the first key. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="2" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>night.csv</code> in <code>starter/session-02</code>. Read it from 02:00 to 04:00. Which lines would you ask somebody about?</p><div class="prompt-box good"><span class="label">★ From night.csv</span>2026-07-20 02:25,nightly-print,AKIA-PRINT,AssumeRole,letters-reader,203.0.113.77,ok,ASIA-R99
+2026-07-20 02:35,new-clinic,ASIA-F20-02,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 02:35,new-clinic,ASIA-F20-02,CreateUser,print-backup,inside AWS,ok,
+2026-07-20 02:35,new-clinic,ASIA-F20-02,CreateAccessKey,print-backup,inside AWS,ok,AKIA-NEW
+2026-07-20 02:35,new-clinic,ASIA-F20-02,PutUserPolicy,print-backup,inside AWS,ok,
+2026-07-20 03:00,archive-job,AKIA-ARCHIVE,AssumeRole,letters-archive,inside AWS,ok,ASIA-A20
+2026-07-20 03:05,print-backup,AKIA-NEW,GetCallerIdentity,,203.0.113.77,ok,</div></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-02
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> <code>habits</code> comes first. In <code>origin</code>, go back step by step until no event gave the login.</p><div class="prompt-box good"><span class="label">★ The five functions</span>habits(events)                     what is normal for each one
+signs(event, normal)               new address, new action, denied
+origin(login, events)              the first login of the chain
+suspects(events, normal, least)    visitors with several signs
+blind(questions, switched_on)      what no log can answer</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. Compare one, two and three signs. Which visitor do you lose with three? The second visitor starts with a login of the function: that is the new user.</p><div class="prompt-box good"><span class="label">★ What you should see</span>42 events in this night
+
+visitors with 1 or more signs: 5
+  AKIA-RELEASE  192.0.2.19     new address
+  ASIA-D19      198.51.100.77  new action
+  AKIA-PRINT    203.0.113.77   denied, new action, new address
+  AKIA-ARCHIVE  inside AWS     denied
+  ASIA-F20-02   203.0.113.77   new action, new address
+
+visitors with 2 or more signs: 2
+  AKIA-PRINT    203.0.113.77   denied, new action, new address
+  ASIA-F20-02   203.0.113.77   new action, new address
+
+visitors with 3 or more signs: 1
+  AKIA-PRINT    203.0.113.77   denied, new action, new address
+
+Everything from AKIA-PRINT at 203.0.113.77:
+  02:10  nightly-print   GetCallerIdentity                       ok
+  02:11  nightly-print   ListUsers                               denied
+  02:11  nightly-print   ListRoles                               denied
+  02:25  nightly-print   AssumeRole          letters-reader      ok
+  02:26  letters-reader  GetCallerIdentity                       ok
+  02:27  nightly-print   AssumeRole          letters-release     ok
+  02:29  letters-release ListFunctions                           denied
+  02:31  letters-release UpdateFunctionCode  letters-new-clinic  ok
+
+No answer in this log:
+  Which letters did somebody open?
+  Which addresses did the server talk to?</div></div><div class="step"><p><strong>Tell the director (3 min).</strong> Out loud, in under a minute: who was here, what did they change, and what can you not say? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "Somebody used our printer key from a computer that we do not know, from ten past two in the night. They borrowed two of our roles, changed one of our programs, and since then we have a user that nobody ordered. I cannot tell you if they opened letters, because we have never recorded that. I would like to switch it on today. It does not help for last night, but it will for tonight."</p></div><div class="callout tip"><p><strong>The function has no sign, and that is important.</strong> At 02:35 it did what it had done on 8 July: make a user. Only a question from the real world helps here: did a clinic open tonight? Rules in a log do not replace knowing your own company.</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def habits(events: list[dict]) -&gt; dict[str, dict[str, set]]:
+    """What is normal for each user or role? {who: {"address": {all addresses}, "action": {all actions}}}"""
+    normal = {}
+    for event in events:
+        mine = normal.setdefault(event["who"], {"address": set(), "action": set()})
+        mine["address"].add(event["address"])
+        mine["action"].add(event["action"])
+    return normal
+
+
+def signs(event: dict, normal: dict) -&gt; set[str]:
+    """What is strange about this event? A set with some of: "new address", "new action", "denied".
+
+    New means: this user or role never had it before. For somebody who is not in `normal`, everything is new.
+    """
+    mine = normal.get(event["who"], {"address": set(), "action": set()})
+    found = {f"new {part}" for part in ("address", "action") if event[part] not in mine[part]}
+    return found | ({"denied"} if event["result"] == "denied" else set())
+
+
+def origin(login: str, events: list[dict]) -&gt; str:
+    """Which login was the first one? Follow it back: which event gave this login, and which login did that event use?
+
+    Go back until no event gave the login. A login that nobody gave is its own origin.
+    """
+    givers = {event["gives"]: event["login"] for event in events if event["gives"]}
+    while login in givers:
+        login = givers[login]
+    return login
+
+
+def suspects(events: list[dict], normal: dict, least: int = 2) -&gt; dict[tuple[str, str], set[str]]:
+    """The visitors with at least `least` different signs: {(origin of the login, address): signs}
+
+    One visitor is one origin at one address. Collect the signs of all its events.
+    """
+    found = {}
+    for event in events:
+        found.setdefault((origin(event["login"], events), event["address"]), set()).update(signs(event, normal))
+    return {visitor: strange for visitor, strange in found.items() if len(strange) &gt;= least}
+
+
+def blind(questions: list[dict], switched_on: set[str]) -&gt; list[str]:
+    """The questions that nobody can answer, because the log was off. A question has "text" and "log"."""
+    return [question["text"] for question in questions if question["log"] not in switched_on]
+
+
+# ---- given: the questions and the report ----
+QUESTIONS = [
+    {"text": "Which roles did the key borrow?", "log": "management events"},
+    {"text": "Which letters did somebody open?", "log": "file events"},
+    {"text": "Who made the user print-backup?", "log": "management events"},
+    {"text": "Which addresses did the server talk to?", "log": "flow logs"},
+]
+SWITCHED_ON = {"management events"}   # AWS keeps these for 90 days, also if you do nothing
+
+
+def read(name: str) -&gt; list[dict]:
+    """Given: one dictionary for each line."""
+    with (HERE / name).open() as file:
+        return list(csv.DictReader(file))</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: a better rule<span class="mini">15 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>The bridge.</strong> Find every change of a function's code, and then every new user or key that this function makes later. Print both lines together. Now you have the missing link.</p><p><strong>The test.</strong> Play your rule on the 14 normal nights in <code>past.csv</code>, each time with the other 13 as normal. How many false visitors do you get? Which sign causes most of them?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 3</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Give it <code>night.csv</code> only, and ask what happened. Does it say that letters were read? Nothing in the file shows that.</li><li><strong>Ask at work:</strong> if somebody opened a file yesterday, where would you see it? How long is it kept? Who can delete it?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 2 in your passport.</p><div class="quiz-q" data-answer="2"><p class="qtext">1 · File events were off last night. This morning you switch them on. Can you now see which letters were opened in the night?</p><button class="qopt" type="button">A · Yes, for 90 days</button><button class="qopt" type="button">B · Yes, but only in one region</button><button class="qopt" type="button">C · No, they show only what happens from now on</button><button class="qopt" type="button">D · Yes, GuardDuty kept a copy of them</button><p class="qwhy">No log goes back in time. GuardDuty reads events, but it does not give you a list of all opened files.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">2 · A program always works from the same address. Tonight there is one call from a new address, and nothing else is strange. What is it, probably?</p><button class="qopt" type="button">A · Perhaps a thief, perhaps only a new computer: look for a second sign</button><button class="qopt" type="button">B · Certainly a thief</button><button class="qopt" type="button">C · Certainly a mistake in the log</button><button class="qopt" type="button">D · Nothing, because the call worked</button><p class="qwhy">One weak sign is common. Several from the same visitor are rare.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">3 · You see that the role letters-release changed some code at 02:31. How do you find out who it was?</p><button class="qopt" type="button">A · The role's name tells you</button><button class="qopt" type="button">B · You cannot</button><button class="qopt" type="button">C · Look at the address only</button><button class="qopt" type="button">D · Find the event that gave this login, and see which login asked for it</button><p class="qwhy">The AssumeRole event shows both: the login that asked, and the new one.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS CloudTrail User Guide: event history, data events, log file validation, availability of CloudTrail Lake</span><span class="note">90 days, off by default, closed to new customers; read 2026-12-26. Not run</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon GuardDuty User Guide: foundational data sources, finding types, free trial</span><span class="note">Its own copy of the events; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon S3 User Guide: encryption with KMS, S3 Bucket Keys, CloudTrail events</span><span class="note">Decrypt events and what they name; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Certified Security - Specialty exam guide, SCS-C03</span><span class="note">Domain 1 in part: logs, alarms, finding missing logs</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Detective, Security Lake, Macie</span><span class="note">What they are for, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. All events are invented, and shorter than real ones</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 2 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Free for 90 days</b><span>Management events: roles, users, rules.</span></div><div class="cheat-item"><b>Off by default</b><span>Who opened which file.</span></div><div class="cheat-item"><b>One sign is noise</b><span>Look for several from one visitor.</span></div><div class="cheat-item"><b>Follow the login</b><span>Each borrowed login has a giver.</span></div><div class="cheat-item"><b>Code breaks the chain</b><span>Ask who changed the function.</span></div><div class="cheat-item"><b>No line is not a no</b><span>Say: we did not record it.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>The key to the letters. Somebody may have opened them, and you cannot prove the opposite. Next, you add a second lock, find out who can really open it, and see what happens to a backup when its key is deleted.</p></div>
+<footer class="pagefoot"><span>Session 2 of 6 · learn-aws-security-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="01-what-could-that-key-reach.html">← Prev: What could that key reach?</a> &nbsp;·&nbsp; <a href="03-the-key-to-the-letters.html">Next: The key to the letters →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

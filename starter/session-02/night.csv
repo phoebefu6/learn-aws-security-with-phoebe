@@ -1,0 +1,43 @@
+time,who,login,action,target,address,result,gives
+2026-07-19 20:35,new-clinic,ASIA-F19-20,GetParameter,next-clinic,inside AWS,ok,
+2026-07-19 21:30,release-bot,AKIA-RELEASE,AssumeRole,letters-release,192.0.2.19,ok,ASIA-L19
+2026-07-19 21:31,letters-release,ASIA-L19,UpdateFunctionCode,letters-new-clinic,192.0.2.19,ok,
+2026-07-19 21:35,new-clinic,ASIA-F19-21,GetParameter,next-clinic,inside AWS,ok,
+2026-07-19 22:35,new-clinic,ASIA-F19-22,GetParameter,next-clinic,inside AWS,ok,
+2026-07-19 22:40,dana,ASIA-D19,GetCallerIdentity,,198.51.100.77,ok,
+2026-07-19 22:44,dana,ASIA-D19,CreateBucket,brackenhall-posters,198.51.100.77,ok,
+2026-07-19 23:35,new-clinic,ASIA-F19-23,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 00:35,new-clinic,ASIA-F20-00,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 01:00,nightly-print,AKIA-PRINT,AssumeRole,letters-reader,198.51.100.20,ok,ASIA-R20
+2026-07-20 01:01,letters-reader,ASIA-R20,GetCallerIdentity,,198.51.100.20,ok,
+2026-07-20 01:35,new-clinic,ASIA-F20-01,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 02:10,nightly-print,AKIA-PRINT,GetCallerIdentity,,203.0.113.77,ok,
+2026-07-20 02:11,nightly-print,AKIA-PRINT,ListUsers,,203.0.113.77,denied,
+2026-07-20 02:11,nightly-print,AKIA-PRINT,ListRoles,,203.0.113.77,denied,
+2026-07-20 02:25,nightly-print,AKIA-PRINT,AssumeRole,letters-reader,203.0.113.77,ok,ASIA-R99
+2026-07-20 02:26,letters-reader,ASIA-R99,GetCallerIdentity,,203.0.113.77,ok,
+2026-07-20 02:27,nightly-print,AKIA-PRINT,AssumeRole,letters-release,203.0.113.77,ok,ASIA-L99
+2026-07-20 02:29,letters-release,ASIA-L99,ListFunctions,,203.0.113.77,denied,
+2026-07-20 02:31,letters-release,ASIA-L99,UpdateFunctionCode,letters-new-clinic,203.0.113.77,ok,
+2026-07-20 02:35,new-clinic,ASIA-F20-02,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 02:35,new-clinic,ASIA-F20-02,CreateUser,print-backup,inside AWS,ok,
+2026-07-20 02:35,new-clinic,ASIA-F20-02,CreateAccessKey,print-backup,inside AWS,ok,AKIA-NEW
+2026-07-20 02:35,new-clinic,ASIA-F20-02,PutUserPolicy,print-backup,inside AWS,ok,
+2026-07-20 03:00,archive-job,AKIA-ARCHIVE,AssumeRole,letters-archive,inside AWS,ok,ASIA-A20
+2026-07-20 03:01,letters-archive,ASIA-A20,ListBuckets,,inside AWS,ok,
+2026-07-20 03:01,letters-archive,ASIA-A20,ListBuckets,,inside AWS,denied,
+2026-07-20 03:05,print-backup,AKIA-NEW,GetCallerIdentity,,203.0.113.77,ok,
+2026-07-20 03:07,print-backup,AKIA-NEW,ListUsers,,203.0.113.77,ok,
+2026-07-20 03:24,print-backup,AKIA-NEW,PutBucketPolicy,brackenhall-letters,203.0.113.77,ok,
+2026-07-20 03:35,new-clinic,ASIA-F20-03,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 03:35,new-clinic,ASIA-F20-03,CreateUser,print-backup,inside AWS,exists,
+2026-07-20 04:35,new-clinic,ASIA-F20-04,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 04:35,new-clinic,ASIA-F20-04,CreateUser,print-backup,inside AWS,exists,
+2026-07-20 05:35,new-clinic,ASIA-F20-05,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 05:35,new-clinic,ASIA-F20-05,CreateUser,print-backup,inside AWS,exists,
+2026-07-20 06:35,new-clinic,ASIA-F20-06,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 06:35,new-clinic,ASIA-F20-06,CreateUser,print-backup,inside AWS,exists,
+2026-07-20 07:35,new-clinic,ASIA-F20-07,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 07:35,new-clinic,ASIA-F20-07,CreateUser,print-backup,inside AWS,exists,
+2026-07-20 08:35,new-clinic,ASIA-F20-08,GetParameter,next-clinic,inside AWS,ok,
+2026-07-20 08:35,new-clinic,ASIA-F20-08,CreateUser,print-backup,inside AWS,exists,

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. What can a stolen AWS access key really reach? Users, roles, trust rules, PassRole and permissions boundaries, and how to remove a right without stopping normal work. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="What could that key reach? - learn aws security with phoebe">
+<meta property="og:description" content="Session 1 of 6. What can a stolen AWS access key really reach? Users, roles, trust rules, PassRole and permissions boundaries, and how to remove a right without stopping normal work. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-security-with-phoebe/courses/01-what-could-that-key-reach.html">
+<!-- social:end -->
+<title>Session 1 · What could that key reach? - learn aws security with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-security-with-phoebe</a> / Session 1 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">AWS Security in Depth with Phoebe · Session 1 of 6</div>
+<h1>What could that key <span class="accent">reach?</span></h1>
+<p class="sub">One stolen key has two short rules. This session shows how two steps from there can lead to every right in the account, and how to close the way without stopping tonight's work.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Roles, doors, limits</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">Brackenhall Clinics, a constructed group of four clinics, prints letters to patients every night. An old computer at Harbour Street does this with an AWS access key. In the night of 20 July 2026, somebody copies the key. In the morning, the director asks: &quot;What could they do with it?&quot; The policy of the key has two short rules. It looks harmless.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A map of everything that one key can become, and one change that closes the dangerous way while tonight's letters still get printed.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers users, roles and borrowed logins</span><h2>A small key can borrow a bigger one</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">An access key belongs to a <strong>user</strong> and works until somebody switches it off. A <strong>role</strong> has rights but no key of its own. You borrow it with <code>sts:AssumeRole</code>, and AWS gives you a new login for a limited time: normally 1 hour, and up to 12 if the role permits it.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A line of time from 02:00 to 15:00. The key works from 02:10 until you switch it off at 09:00. The borrowed login starts at 02:25 and goes on until 14:25, more than five hours after the key is off.">
+<defs><filter id="saSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="saAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.saH{font:800 13px Inter,sans-serif;fill:#1B2038}.saS{font:400 12px Inter,sans-serif;fill:#1B2038}.saA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#saSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="159" y="62" width="355" height="44" rx="10" fill="#C3CCEA"/><rect x="172" y="130" width="624" height="44" rx="10" fill="#E6F8F0"/><path d="M514 131 L182 131 Q173 131 173 140 L173 164 Q173 173 182 173 L514 173 Z" fill="#86DDB8" stroke="none"/><rect x="172" y="130" width="624" height="44" rx="10"/><path d="M150 206 L850 206" marker-end="url(#saAr)"/><path d="M202 201 L202 211"/><path d="M358 201 L358 211"/><path d="M514 201 L514 211"/><path d="M670 201 L670 211"/><path d="M514 46 L514 214" stroke="#5A6BAF" stroke-width="4"/></g>
+<text class="saH" x="30" y="82">The key</text><text class="saS" x="30" y="99">nightly-print</text><text class="saH" x="30" y="150">Borrowed login</text><text class="saS" x="30" y="167">letters-reader</text><text class="saS" x="173" y="89">works since 02:10 for the thief</text><text class="saS" x="186" y="157">starts at 02:25, for 12 hours</text><text class="saA" x="528" y="157">STILL OPEN UNTIL 14:25</text><text class="saH" x="422" y="34">09:00: you switch off the key</text><text class="saS" x="186" y="232">03:00</text><text class="saS" x="342" y="232">06:00</text><text class="saS" x="498" y="232">09:00</text><text class="saS" x="654" y="232">12:00</text></svg><figcaption>🔍 Click to zoom - the key is off at 09:00, but the borrowed login goes on until 14:25</figcaption></figure>
+<p>The borrowed login does not depend on the key any more. When you switch off the key, nobody can borrow again, but a login that already exists goes on until it ends or until you stop it. Session 6 stops it. First you need to know which roles were open.</p>
+<p><strong>Try it.</strong> The key and the role are in the same account. When is the door open? Find the case where the key's policy says nothing, and it still works.</p>
+<div class="lp-box" id="borrow-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Two sides of one door<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Every role has a <strong>trust policy</strong>. It says who may borrow the role. What the key needs depends on it:</p><table class="clean"><tr><th>The role trusts</th><th>The key also needs</th></tr><tr><td><strong>The whole account</strong></td><td>An Allow for <code>sts:AssumeRole</code> in its own policy</td></tr><tr><td><strong>This user, by name</strong></td><td>Nothing more, in the same account</td></tr><tr><td><strong>A user in another account</strong></td><td>An Allow in its own policy too. Between accounts, both sides must say yes</td></tr><tr><td><strong>An AWS service, such as Lambda</strong></td><td>A person cannot borrow it. The service can</td></tr></table><p>In a trust policy, the whole account is written as <code>111122223333:root</code>. It does not mean only the root user. For most files, one yes from either side is enough in the same account. For roles and for encryption keys it is not: their own rule must say yes.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Which kind of key is it?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Look at the first four letters. <strong>AKIA</strong> is a key that stays until somebody removes it. <strong>ASIA</strong> is part of a borrowed login, and it ends by itself.</p><p>With any working key, <code>aws sts get-caller-identity</code> shows whose key it is. AWS needs no permission for this, and you cannot forbid it. A thief can ask it too.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>When another company borrows your role<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>A company that watches your costs uses one AWS account for all its customers. Another customer could give it the ARN of <em>your</em> role, and the company would open your account for them. This is called the <strong>confused deputy</strong>.</p><p>So the company gives each customer its own <strong>external ID</strong>, and your trust policy asks for it. It is not a password, and AWS does not treat it as a secret. It only shows for which customer the company is working now.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers rights that lead to more rights</span><h2>Two steps to everything</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">The first step is a star. Somebody wrote <code>role/letters-*</code>, because there was only one such role. Later came <code>letters-release</code>, for publishing new code. The key may borrow it too, and nobody decided that.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A map. The key nightly-print can borrow four roles: letters-reader, clinic-day, letters-release and letters-test. From letters-release, it can change the code of the function letters-new-clinic. This function runs as the role new-clinic, which may make new users.">
+<defs><filter id="sbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="19" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="sbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.sbH{font:800 13px Inter,sans-serif;fill:#1B2038}.sbS{font:400 12px Inter,sans-serif;fill:#1B2038}.sbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#sbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="134" width="170" height="64" rx="10" fill="#C3CCEA"/><rect x="290" y="40" width="170" height="52" rx="10" fill="#FFFFFF"/><rect x="290" y="110" width="170" height="52" rx="10" fill="#FFFFFF"/><rect x="290" y="180" width="170" height="52" rx="10" fill="#86DDB8"/><rect x="290" y="250" width="170" height="52" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="530" y="180" width="150" height="52" rx="10" fill="#FFFFFF"/><rect x="740" y="180" width="112" height="52" rx="10" fill="#86DDB8"/><path d="M202 160 C240 150 250 76 285 67" marker-end="url(#sbAr)"/><path d="M202 164 C240 160 250 140 285 137" marker-end="url(#sbAr)"/><path d="M202 170 C240 176 250 200 285 205" marker-end="url(#sbAr)"/><path d="M202 176 C240 190 250 268 285 275" marker-end="url(#sbAr)"/><path d="M462 206 L525 206" marker-end="url(#sbAr)"/><path d="M682 206 L735 206" marker-end="url(#sbAr)"/></g>
+<text class="sbH" x="46" y="162">nightly-print</text><text class="sbS" x="46" y="182">the stolen key</text><text class="sbA" x="290" y="26">STEP 1: BORROW A ROLE</text><text class="sbA" x="530" y="168">STEP 2: CHANGE ITS CODE</text><text class="sbH" x="306" y="71">letters-reader</text><text class="sbS" x="476" y="71">reads the letters of patients</text><text class="sbH" x="306" y="141">clinic-day</text><text class="sbS" x="476" y="134">reads the list of visits</text><text class="sbH" x="306" y="204">letters-release</text><text class="sbS" x="306" y="222">publishes new code</text><text class="sbH" x="306" y="274">letters-test</text><text class="sbS" x="306" y="292">boundary: test files</text><text class="sbS" x="476" y="281">looks like an administrator, but it is not</text><text class="sbH" x="542" y="204">letters-new-clinic</text><text class="sbS" x="542" y="222">a function</text><text class="sbH" x="752" y="204">new-clinic</text><text class="sbS" x="752" y="222">makes users</text></svg><figcaption>🔍 Click to zoom - five roles are open, and the most dangerous one is two steps away</figcaption></figure>
+<p>The second step has nothing to do with borrowing. The role <code>letters-release</code> may change the code of a function. A function runs with its own role, so whoever writes the code decides what this role does. The function <code>letters-new-clinic</code> makes a user for each new clinic. So the key for the printer can make a new user, and give it every right.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Rights that open another door<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>The right</th><th>Why it is more than it looks</th></tr><tr><td><strong><code>lambda:UpdateFunctionCode</code></strong></td><td>Your code runs with the role of the function</td></tr><tr><td><strong><code>iam:PassRole</code>, with the right to create a function or a server</strong></td><td>You start something new, and give it a strong role</td></tr><tr><td><strong><code>iam:PutUserPolicy</code>, <code>iam:PutRolePolicy</code>, <code>iam:CreatePolicyVersion</code></strong></td><td>You write new rights, perhaps for yourself</td></tr><tr><td><strong><code>iam:CreateAccessKey</code></strong></td><td>You make a key for another user, if the resource permits it</td></tr><tr><td><strong><code>iam:UpdateAssumeRolePolicy</code></strong></td><td>You decide whom a role trusts</td></tr></table><p>Read a policy with one question: can the owner use this to become somebody else? If yes, add the rights of that somebody to your list.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>PassRole leaves no line in the log<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>When you create a function, you give it a role. For this you need <code>iam:PassRole</code>. It is a permission and not a call, so CloudTrail has no event with this name. Look at the event that created the function: it shows the role.</p><p>Limit it in two ways. In <code>Resource</code>, name the roles, never <code>*</code>. In <code>Condition</code>, use <code>iam:PassedToService</code> to say which service may get them.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>A strong name is not a strong role<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>The role <code>letters-test</code> has a policy that allows everything. It looks like the worst one on the map. But it has a <strong>boundary</strong>, and that allows only the test files. So a list of policies is not enough. You have to calculate what is left.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers limits, and removing rights safely</span><h2>Close the way, keep the job</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">A <strong>permissions boundary</strong> is a second policy on a user or a role. It gives no rights. A right from the policy counts only if the boundary allows it too.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two boxes that overlap. The policy allows letters, visits and test files. The boundary allows test files and test tables. Only the test files are in both, so only they are allowed.">
+<defs><filter id="scSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="scAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.scH{font:800 13px Inter,sans-serif;fill:#1B2038}.scS{font:400 12px Inter,sans-serif;fill:#1B2038}.scA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#scSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="56" width="470" height="140" rx="10" fill="#F0F3FC"/><rect x="350" y="76" width="490" height="140" rx="10" fill="none" stroke-dasharray="7 6"/><rect x="352" y="78" width="156" height="116" rx="8" fill="#86DDB8"/></g>
+<text class="scA" x="40" y="42">THE POLICY SAYS YES</text><text class="scA" x="690" y="62">THE BOUNDARY SAYS YES</text><text class="scH" x="66" y="116">Letters</text><text class="scS" x="66" y="136">policy only: refused</text><text class="scH" x="212" y="116">Visits</text><text class="scS" x="212" y="136">policy only: refused</text><text class="scH" x="372" y="126">Test files</text><text class="scS" x="372" y="146">both: allowed</text><text class="scH" x="560" y="136">Test tables</text><text class="scS" x="560" y="156">boundary only: refused</text></svg><figcaption>🔍 Click to zoom - a boundary gives nothing. It only cuts away</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Remove what nobody used<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>The quickest change is to take the borrowing away from the key. It closes the way, and tonight no letter is printed. So check every change against the normal work of the last month first. That is the last function in your drill.</p><p>A month is not a year. In the drill, change E looks clean until you see one single call: a clinic printed an old letter again. Ask what happens only in December.</p><p>In AWS, <strong>last accessed information</strong> shows which services a user or role has used, for at least 400 days. For a single file, you need the logs from session 2.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Let a program make users, but only small ones<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>The function for new clinics really has to make users. So limit what it can give them. With this condition, it can make a user or write its policy only if the user has the boundary that you chose:</p><div class='prompt-box good'><span class='label'>★ Policy for new-clinic</span>{
+  "Effect": "Allow",
+  "Action": ["iam:CreateUser", "iam:PutUserPolicy"],
+  "Resource": "arn:aws:iam::111122223333:user/*",
+  "Condition": {"StringEquals": {
+    "iam:PermissionsBoundary":
+      "arn:aws:iam::111122223333:policy/clinic-user-limit"
+  }}
+}</div><p>The role must not be able to change the boundary itself, or to remove it from a user. This policy has not been run on a real account for this page.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>The better key is no key<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>AWS recommends roles for programs, not keys that stay for years. A program inside AWS gets a role directly. A computer in a clinic can use <strong>IAM Roles Anywhere</strong>: it shows a certificate and gets a login for a limited time.</p><p>A thief can still copy a login or a certificate. But a copied login ends by itself, and a certificate can be cancelled.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Which AWS tool does what<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Tool</th><th>What it is for</th></tr><tr><td><strong>IAM Access Analyzer, external access</strong></td><td>Finds roles, buckets and keys that somebody outside can use. Free</td></tr><tr><td><strong>IAM Access Analyzer, unused access</strong></td><td>Finds roles, keys and rights that nobody uses. $0.20 a month for each role or user</td></tr><tr><td><strong>Policy simulator</strong></td><td>Asks whether one request would be allowed, without sending it. AWS says that the real result can be different</td></tr><tr><td><strong>Last accessed information</strong></td><td>Shows when a service was last used by a user or role</td></tr></table><p>The policy simulator checks one request at a time. It does not follow a key from role to role, as you do in the drill.</p><p><a href="https://phoebefu6.github.io/learn-aws-with-phoebe/">AWS for Data &amp; AI Teams ↗</a> explains step by step how AWS decides about one request.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>The letters are still open.</strong> Your change closes the way to new users. But the key can still read every letter in the folder, because the nightly job needs this right. Say so. Then offer the next step: another program puts tonight's letters into the print queue, and the key never touches the folder with all letters.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Follow the key</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get one AWS account as a file, and one month of normal work. Find everything that the stolen key can become. Then test five changes. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="1" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open both files in <code>starter/session-01</code>. This is the stolen key. Which roles do you think it can borrow? Write down your guess.</p><div class="prompt-box good"><span class="label">★ From account.json</span>Allow s3:GetObject
+  arn:aws:s3:::brackenhall-print-queue/*
+Allow sts:AssumeRole
+  arn:aws:iam::111122223333:role/letters-*</div></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-01
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> <code>decide</code> looks at one policy, and everything depends on it. In <code>reach</code>, a role can lead back to an earlier one, so remember where you have been.</p><div class="prompt-box good"><span class="label">★ The five functions</span>decide(policy, action, resource)   Deny, Allow or nothing
+may(who, action, resource)         the policy and the boundary
+may_borrow(who, role)              both sides of the door
+reach(account, start)              everybody that the key can become
+broken(account, calls)             normal work that would be refused</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. Compare the list with your guess. The table at the end tests one change at a time: is the way to a new user closed, and does the normal work still run?</p><div class="prompt-box good"><span class="label">★ What you should see</span>The key of nightly-print can become:
+  nightly-print &gt; letters-reader
+  nightly-print &gt; letters-release
+  nightly-print &gt; letters-test
+  nightly-print &gt; clinic-day
+  nightly-print &gt; letters-release &gt; new-clinic
+
+So with this key, somebody can:
+  read the letters of patients     yes, as letters-reader
+  read the list of visits          yes, as clinic-day
+  delete a backup                  no way found
+  make a new user with any rights  yes, as new-clinic
+
+One change                                        new user   normal work
+A  nightly-print may borrow no role               closed     refused calls: 31
+B  nightly-print may borrow only letters-reader   closed     runs
+C  letters-release may not change functions       closed     refused calls: 4
+D  letters-release trusts only release-bot        closed     runs
+E  letters-reader reads only this month           open       refused calls: 1</div></div><div class="step"><p><strong>Tell the director (3 min).</strong> Out loud, in under a minute: what could they do with this key, which change do you make today, and what stays open? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "The key was made for printing letters. But with it, somebody could borrow four roles, and through one of them make a new user with every right. We do not know yet if anybody did that. Two changes close this way today, and tonight's letters will still be printed. But whoever has this key can read our letters to patients, so we switch it off now and give the printer a new one."</p></div><div class="callout tip"><p><strong>Two good changes. Which one?</strong> B and D both close the way, and the normal work runs. Do both. B repairs this key. D protects the role from every other key in the account that has a star in its policy.</p></div><div class="callout tip"><p><strong>&quot;No way found&quot; is not &quot;safe&quot;.</strong> The report finds no direct way to delete a backup. But a new user with every right can do it. So one strong role makes the rest of the list worthless. The drill also knows only two kinds of doors, and the table in part 2 has more.</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def decide(policy: list[dict], action: str, resource: str) -&gt; str:
+    """What does this policy say about the request: "Deny", "Allow" or "nothing"?
+
+    Look only at the rules whose Action and Resource both match. One "Deny" is stronger than every "Allow".
+    """
+    effects = [rule["Effect"] for rule in policy if matches(rule["Action"], action) and matches(rule["Resource"], resource)]
+    return "Deny" if "Deny" in effects else "Allow" if effects else "nothing"
+
+
+def may(who: dict, action: str, resource: str) -&gt; bool:
+    """May this user or role do it? The policy must say "Allow". If there is a "boundary", it must say "Allow" too."""
+    limits = [who["policy"]] + ([who["boundary"]] if "boundary" in who else [])
+    return all(decide(policy, action, resource) == "Allow" for policy in limits)
+
+
+def may_borrow(who: dict, role: dict) -&gt; bool:
+    """May `who` borrow this role? The action is "sts:AssumeRole", the resource is the ARN of the role.
+
+    The role trusts this one user (who["arn"] is in role["trust"]): yes, unless the policy of `who` says "Deny".
+    The role trusts the whole account (ROOT is in role["trust"]): only if `who` may do it.
+    Otherwise: no.
+    """
+    if who["arn"] in role["trust"]:
+        return decide(who["policy"], "sts:AssumeRole", role["arn"]) != "Deny"
+    return ROOT in role["trust"] and may(who, "sts:AssumeRole", role["arn"])
+
+
+def reach(account: dict, start: str) -&gt; dict[str, list[str]]:
+    """Everybody that `start` can become, with the shortest way: {"letters-reader": ["nightly-print", "letters-reader"]}
+
+    The start is in it too, with the way [start]. doors(account, name) gives the next roles. Do not visit a role twice.
+    """
+    ways = {start: [start]}
+    queue = [start]
+    for name in queue:
+        for role in doors(account, name):
+            if role not in ways:
+                ways[role] = ways[name] + [role]
+                queue.append(role)
+    return ways
+
+
+def broken(account: dict, calls: list[dict]) -&gt; list[dict]:
+    """The calls of a normal month that this account would refuse.
+
+    A call has "who", "action" and "resource". For "sts:AssumeRole", ask may_borrow. For all others, ask may.
+    """
+    people = everybody(account)
+    roles = {role["arn"]: role for role in account["roles"].values()}
+
+    def works(call: dict) -&gt; bool:
+        who = people[call["who"]]
+        if call["action"] == "sts:AssumeRole":
+            return may_borrow(who, roles[call["resource"]])
+        return may(who, call["action"], call["resource"])
+    return [call for call in calls if not works(call)]
+
+
+# ---- given: the doors, the changes and the report ----
+def everybody(account: dict) -&gt; dict[str, dict]:
+    """Users and roles together, by name."""
+    return {**account["users"], **account["roles"]}
+
+
+def doors(account: dict, name: str) -&gt; list[str]:
+    """The roles that are one step away from this user or role. There are two kinds of doors:
+
+    1. Borrow a role.
+    2. Change the code of a function. The new code then runs with the role of this function.
+    """
+    who = everybody(account)[name]
+    borrowed = [role for role, rules in account["roles"].items() if may_borrow(who, rules)]
+    changed = [f["role"] for f in account["functions"].values() if may(who, "lambda:UpdateFunctionCode", f["arn"])]
+    return borrowed + changed
+
+
+GOALS = [
+    ("read the letters of patients", "s3:GetObject", "arn:aws:s3:::brackenhall-letters/2026-07/L-5120.pdf"),
+    ("read the list of visits", "s3:GetObject", "arn:aws:s3:::brackenhall-visits/2026-07-20.csv"),
+    ("delete a backup", "s3:DeleteObject", "arn:aws:s3:::brackenhall-backup/2026-07-05.zip"),
+    ("make a new user with any rights", "iam:PutUserPolicy", "arn:aws:iam::111122223333:user/anybody"),
+]
+READER, RELEASE = "arn:aws:iam::111122223333:role/letters-reader", "arn:aws:iam::111122223333:user/release-bot"
+CHANGES = [  # name, whose rule, which part, which rule, the new value (None: remove the rule)
+    ("A  nightly-print may borrow no role", ("users", "nightly-print", "policy", 1), None),
+    ("B  nightly-print may borrow only letters-reader", ("users", "nightly-print", "policy", 1, "Resource"), READER),
+    ("C  letters-release may not change functions", ("roles", "letters-release", "policy", 0), None),
+    ("D  letters-release trusts only release-bot", ("roles", "letters-release", "trust"), [RELEASE]),
+    ("E  letters-reader reads only this month", ("roles", "letters-reader", "policy", 0, "Resource"),
+     ["arn:aws:s3:::brackenhall-letters", "arn:aws:s3:::brackenhall-letters/2026-07/*"]),
+]
+
+
+def changed(account: dict, path: tuple, value) -&gt; dict:
+    """A copy of the account with one change."""
+    new = copy.deepcopy(account)
+    place = new
+    for key in path[:-1]:
+        place = place[key]
+    if value is None:
+        del place[path[-1]]
+    else:
+        place[path[-1]] = value
+    return new
+
+
+def way_to(account: dict, start: str, action: str, resource: str) -&gt; list[str]:
+    """The shortest way from the start to somebody who may do this, or an empty list."""
+    people = everybody(account)
+    return next((way for name, way in reach(account, start).items() if may(people[name], action, resource)), [])</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: two more doors<span class="mini">15 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Without the limit.</strong> Remove the boundary from <code>letters-test</code> in <code>account.json</code>, and run the report again. Which role appears, and who trusts it? How many doors did one small file rule keep closed?</p><p><strong>One more door.</strong> Add <code>iam:UpdateAssumeRolePolicy</code> to <code>doors</code>: whoever may change the trust rule of a role can become this role. Write a small test for it first.</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 2</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Give it <code>account.json</code> and ask what the key can reach. Does it find the way through the function? Does it see that <code>clinic-day</code> trusts the user by name?</li><li><strong>Take one program at work.</strong> Which key or role does it use? Is there a star in its policy? Only read, and only where you may look.</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 1 in your passport.</p><div class="quiz-q" data-answer="1"><p class="qtext">1 · The key may borrow every role called letters-*. The role letters-archive trusts only the user archive-job. Can the key borrow it?</p><button class="qopt" type="button">A · Yes, the name matches</button><button class="qopt" type="button">B · No, the role side says no</button><button class="qopt" type="button">C · Only for one hour</button><button class="qopt" type="button">D · Yes, because both are in the same account</button><p class="qwhy">A door needs both sides. The policy of the key says yes, but the role trusts somebody else.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · A thief borrows a role at 02:25 for 12 hours. You switch off the key at 09:00 and do nothing else. How long can the thief work?</p><button class="qopt" type="button">A · Until 09:00</button><button class="qopt" type="button">B · Until 10:00</button><button class="qopt" type="button">C · Until 03:25</button><button class="qopt" type="button">D · Until 14:25</button><p class="qwhy">The borrowed login has its own end. Switching off the key only prevents new ones.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · A role has a policy that allows everything, and a boundary that allows only the test files. What can it do?</p><button class="qopt" type="button">A · Work with the test files only</button><button class="qopt" type="button">B · Everything</button><button class="qopt" type="button">C · Nothing</button><button class="qopt" type="button">D · Everything except the test files</button><p class="qwhy">A right counts only if the policy and the boundary both allow it.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS STS API Reference: AssumeRole, GetCallerIdentity</span><span class="note">Trust by account or by name, no permission needed; read 2026-12-26. Not run</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">IAM User Guide: policy evaluation, permissions boundaries, methods to assume a role</span><span class="note">Both sides for roles, boundary and user by name, 1 to 12 hours; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">IAM User Guide: passing a role, access for other companies, last accessed information, policy simulator</span><span class="note">No PassRole event, external ID, 400 days; read 2026-12-26</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Certified Security - Specialty exam guide, SCS-C03</span><span class="note">Domain 4 in part: access rules, limits, borrowed logins</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">Company logins for staff, MFA, access by tags</span><span class="note">Named in the exam, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The account, the rules and the calls are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 1 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Two sides</b><span>The key's policy and the role's trust rule.</span></div><div class="cheat-item"><b>Named by the role</b><span>Then the key needs no Allow of its own.</span></div><div class="cheat-item"><b>Follow it to the end</b><span>Whom can this key become, and whom after that?</span></div><div class="cheat-item"><b>Code is a door</b><span>Who changes a function works with its role.</span></div><div class="cheat-item"><b>Boundary</b><span>Gives nothing. It only cuts away.</span></div><div class="cheat-item"><b>Before you remove a right</b><span>Test it on the normal work of a month.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>Would you have noticed? The thief worked from 02:10, between the normal jobs of the night. Next, you find out which logs exist, which ones were never switched on, and which lines in them do not belong there.</p></div>
+<footer class="pagefoot"><span>Session 1 of 6 · learn-aws-security-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="02-would-you-have-noticed.html">Next: Would you have noticed? →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/s01-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
